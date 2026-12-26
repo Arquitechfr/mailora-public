@@ -1,0 +1,53 @@
+{
+  "name": "@mailora/cli",
+  "version": "0.4.0",
+  "description": "Mailora in your terminal: Pass and Drive decrypted on your machine, secrets for your programs, the whole API, and a local MCP server.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Arquitechfr/mailora-public.git",
+    "directory": "cli"
+  },
+  "homepage": "https://mailora.me/developers",
+  "keywords": [
+    "mailora",
+    "cli",
+    "password-manager",
+    "secrets",
+    "end-to-end-encryption",
+    "mcp",
+    "mcp-server"
+  ],
+  "engines": {
+    "node": ">=20.12"
+  },
+  "bin": {
+    "mailora": "dist/mailora.mjs"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "THIRD-PARTY-LICENSES.txt"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@mailora/sdk": "file:../sdk",
+    "@modelcontextprotocol/server": "2.3.1",
+    "@types/cross-spawn": "^6.0.6",
+    "@types/node": "^24",
+    "cross-spawn": "^7.0.6",
+    "esbuild": "0.28.2",
+    "typescript": "~6.0.3",
+    "vitest": "^5.0.0",
+    "zod": "^4.6.6"
+  }
+}

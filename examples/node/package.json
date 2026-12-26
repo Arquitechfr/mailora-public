@@ -1,0 +1,6 @@
+{
+  "name": "mailora-examples",
+  "private": true,
+  "type": "module",
+  "dependencies": { "@mailora/sdk": "https://github.com/Arquitechfr/mailora-public/releases/download/sdk-v0.4.0/mailora-sdk-0.4.0.tgz" }
+}

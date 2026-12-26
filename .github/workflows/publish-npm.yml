@@ -1,0 +1,45 @@
+name: Publish the SDK, the command line and the n8n nodes to npm
+
+# Runs when Mailora publishes a new SDK release here (tag `sdk-v*`), once the
+# repository variable NPM_PUBLISH is set to `true`.
+# No npm token: npm trusts this workflow (Trusted Publishing) and records
+# where the packages were built (provenance).
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    if: vars.NPM_PUBLISH == 'true' && startsWith(github.event.release.tag_name, 'sdk-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Check that the tag matches the packages
+        run: |
+          for name in sdk cli n8n; do
+            test "sdk-v$(node -p "require('./$name/package.json').version")" = "$GITHUB_REF_NAME"
+          done
+      # The command line and the n8n nodes are built with the SDK of this repository.
+      - name: Test and build
+        run: |
+          for name in sdk cli n8n; do
+            (cd "$name" && npm install --no-audit --no-fund && npm test && npm run build)
+          done
+      - name: Official n8n checks
+        run: npm run scan
+        working-directory: n8n
+      - run: npm publish --provenance --access public
+        working-directory: sdk
+      - run: npm publish --provenance --access public
+        working-directory: cli
+      - run: npm publish --provenance --access public
+        working-directory: n8n

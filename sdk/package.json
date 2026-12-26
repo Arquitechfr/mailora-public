@@ -1,0 +1,65 @@
+{
+  "name": "@mailora/sdk",
+  "version": "0.4.0",
+  "description": "Official TypeScript SDK for the Mailora API: mail, contacts, calendars, tasks, bookings, signed webhooks, and Pass and Drive decrypted on your machine.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Arquitechfr/mailora-public.git",
+    "directory": "sdk"
+  },
+  "homepage": "https://mailora.me/developers",
+  "keywords": [
+    "mailora",
+    "email",
+    "calendar",
+    "password-manager",
+    "end-to-end-encryption",
+    "webhooks",
+    "api",
+    "sdk"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./webhooks": {
+      "types": "./dist/webhooks.d.ts",
+      "default": "./dist/webhooks.js"
+    },
+    "./vaults": {
+      "types": "./dist/vaults/index.d.ts",
+      "default": "./dist/vaults/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "gen": "openapi-ts",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@noble/curves": "2.4.0",
+    "@noble/hashes": "2.4.0"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "0.99.0",
+    "@types/node": "^24",
+    "typescript": "~6.0.3",
+    "vitest": "^5.0.0"
+  }
+}
