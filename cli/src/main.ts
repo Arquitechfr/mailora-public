@@ -37,10 +37,13 @@ function pick(argv: string[]): { command: Command; rest: string[] } {
   return { command: found[action]!, rest: others };
 }
 
-const asksHelp = (argv: string[]) => {
+/** What follows `--` belongs to the program that `mailora run` starts. */
+const ownArgs = (argv: string[]) => {
   const end = argv.indexOf('--');
-  return (end < 0 ? argv : argv.slice(0, end)).some((arg) => arg === '--help' || arg === '-h');
+  return end < 0 ? argv : argv.slice(0, end);
 };
+const asksHelp = (argv: string[]) => ownArgs(argv).some((arg) => arg === '--help' || arg === '-h');
+const asksJson = (argv: string[]) => ownArgs(argv).includes('--json');
 
 /** Runs one command. 0: done, 1: failed, 2: wrong use. `run` answers with the code of its program. */
 export async function main(io: Io, argv: string[]): Promise<number> {
@@ -56,15 +59,30 @@ export async function main(io: Io, argv: string[]): Promise<number> {
     const { command, rest } = pick(argv);
     return (await command(io, rest)) ?? 0;
   } catch (error) {
-    note(io, printable(explain(error)));
+    const message = printable(explain(io, error));
+    if (asksJson(argv)) note(io, JSON.stringify({ error: { message, ...describeCode(error) } }));
+    else note(io, message);
     return error instanceof UsageError ? 2 : 1;
   }
 }
 
-function explain(error: unknown): string {
+function describeCode(error: unknown): { code?: string; status?: number } {
+  if (!(error instanceof MailoraError)) return {};
+  return { ...(error.code ? { code: error.code } : {}), ...(error.status ? { status: error.status } : {}) };
+}
+
+/** Node.js ignores the proxy variables unless it is told to read them. */
+function behindIgnoredProxy({ env }: Io): boolean {
+  return Boolean(env.HTTPS_PROXY || env.https_proxy) && env.NODE_USE_ENV_PROXY !== '1';
+}
+
+function explain(io: Io, error: unknown): string {
   if (error instanceof MailoraError) {
     if (error.status === 401) return 'Mailora refused this API key: it was revoked, has expired or is incomplete.';
-    if (error.status === 0) return 'Cannot reach Mailora. Check your connection.';
+    if (error.status === 0) {
+      const hint = behindIgnoredProxy(io) ? ' This computer uses a proxy: set NODE_USE_ENV_PROXY=1 (Node.js 24 or later).' : '';
+      return `Cannot reach Mailora. Check your connection.${hint}`;
+    }
     return `${error.message}${error.code ? ` (${error.code})` : ''}`;
   }
   if (error instanceof VaultError || error instanceof UsageError) return error.message;

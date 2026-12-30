@@ -5,7 +5,7 @@
 One file, no dependency to download, Node.js 20.12 or later. Linux, macOS and Windows.
 
 ```bash
-npm install -g https://github.com/Arquitechfr/mailora-public/releases/download/sdk-v0.4.0/mailora-cli-0.4.0.tgz
+npm install -g https://github.com/Arquitechfr/mailora-public/releases/download/sdk-v0.4.1/mailora-cli-0.4.1.tgz
 mailora login
 ```
 
@@ -94,7 +94,8 @@ What the assistant reads goes to its provider, files of Drive included. Open onl
 
 ## Good to know
 
-- `--json` prints data for a script, `--vault <name>` chooses a vault when the key opens several.
+- `--json` prints data for a script, `--vault <name>` chooses a vault when the key opens several. Errors are then JSON too, on the standard error.
+- Behind a proxy, set `NODE_USE_ENV_PROXY=1` next to `HTTPS_PROXY` (Node.js 24 or later).
 - Exit codes: 0 done, 1 failed, 2 wrong use.
 - “Waiting for their new key” means a vault was renewed after a share or a key was removed: open Pass once on one of your devices.
 - `mailora logout` removes the key from this computer. Revoke it in Settings → Developers to end its access.

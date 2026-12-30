@@ -14,7 +14,15 @@ Documentation: [mailora.me/developers](https://mailora.me/developers)
 
 ## Android apps without Google
 
-The [Releases](../../releases) page holds the Android apps built without any Google service: notifications go through UnifiedPush. They are signed with the same key as the Play Store versions. Each release gives the SHA-256 of its file.
+The [Releases](../../releases) page holds the Android apps built without any Google service: notifications go through UnifiedPush. Each release gives the SHA-256 of its file.
+
+The four apps are signed with Mailora's own certificate, whose SHA-256 is:
+
+```
+5D:4A:F6:DE:62:99:52:5E:26:54:D9:8E:4A:E3:0F:69:D9:78:32:16:CB:59:4A:46:B9:1C:FE:02:BA:C2:B3:58
+```
+
+Google Play signs its copies with another key, so Android does not replace one with the other. To switch between the Play Store version and this one, uninstall the app first, then sign in again.
 
 To get updates automatically, add this repository to [Obtainium](https://obtainium.imranr.dev), once per app, with this filter in "Filter Release Titles by Regular Expression":
 

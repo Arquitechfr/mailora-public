@@ -9,7 +9,7 @@ import type { Io } from './io.js';
 import { main } from './main.js';
 import { VERSION } from './version.js';
 
-async function mailora(argv: string[], answer: (request: Request) => Response = () => Response.json({ data: [] })) {
+async function mailora(argv: string[], answer: (request: Request) => Response = () => Response.json({ data: [] }), env: NodeJS.ProcessEnv = {}) {
   const [stdout, stderr] = [new PassThrough(), new PassThrough()];
   const requests: Request[] = [];
   const fetchMock = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -17,7 +17,7 @@ async function mailora(argv: string[], answer: (request: Request) => Response = 
     requests.push(request);
     return answer(request);
   }) as typeof fetch;
-  const io = { env: { MAILORA_API_KEY: 'mlr_live_abc' }, stdin: Readable.from([]), stdout, stderr, fetch: fetchMock } as unknown as Io;
+  const io = { env: { MAILORA_API_KEY: 'mlr_live_abc', ...env }, stdin: Readable.from([]), stdout, stderr, fetch: fetchMock } as unknown as Io;
   const code = await main(io, argv);
   const read = (stream: PassThrough) => ((stream.read() as Buffer | null) ?? '').toString();
   return { code, out: read(stdout), err: read(stderr), requests };
@@ -44,6 +44,21 @@ describe('mailora api', () => {
     expect((await mailora(['api', 'nope.list'])).code).toBe(2);
     expect(() => parseParams(['oops'])).toThrow(/name=text/);
     expect(() => parseParams([], '[1]')).toThrow(/JSON object/);
+  });
+
+  it('reports errors as JSON to a script', async () => {
+    const refused = await mailora(['status', '--json'], () => Response.json({ error: { message: 'No', code: 'errors.api.invalidToken' } }, { status: 401 }));
+    expect([refused.code, refused.out]).toEqual([1, '']);
+    expect(JSON.parse(refused.err)).toEqual({ error: { message: expect.stringContaining('refused this API key'), code: 'errors.api.invalidToken', status: 401 } });
+    expect(JSON.parse((await mailora(['nope', '--json'])).err)).toEqual({ error: { message: expect.stringContaining('Unknown command') } });
+  });
+
+  it('says how to use a proxy when Mailora cannot be reached', async () => {
+    const offline = () => { throw new TypeError('fetch failed'); };
+    const proxy = { HTTPS_PROXY: 'http://proxy.example:8080' };
+    expect((await mailora(['status'], offline)).err).not.toContain('proxy');
+    expect((await mailora(['status'], offline, proxy)).err).toContain('NODE_USE_ENV_PROXY=1');
+    expect((await mailora(['status'], offline, { ...proxy, NODE_USE_ENV_PROXY: '1' })).err).not.toContain('proxy');
   });
 });
 

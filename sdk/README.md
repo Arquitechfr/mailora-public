@@ -3,7 +3,7 @@
 Mail, contacts, calendars, tasks, bookings, signed webhooks, and Pass and Drive decrypted on your machine. Fully typed. Its only dependencies are [@noble/curves](https://github.com/paulmillr/noble-curves) and [@noble/hashes](https://github.com/paulmillr/noble-hashes), audited, and loaded only for Pass and Drive. Works in Node.js 20+, Deno, Bun and edge runtimes.
 
 ```bash
-npm install https://github.com/Arquitechfr/mailora-public/releases/download/sdk-v0.4.0/mailora-sdk-0.4.0.tgz
+npm install https://github.com/Arquitechfr/mailora-public/releases/download/sdk-v0.4.1/mailora-sdk-0.4.1.tgz
 ```
 
 The archive comes from the [Releases](https://github.com/Arquitechfr/mailora-public/releases) page, with its SHA-256.
