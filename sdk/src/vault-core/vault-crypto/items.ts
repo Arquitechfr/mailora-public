@@ -88,6 +88,8 @@ export interface FileFields {
   sha256?: string;
 
   thumb?: string;
+
+  template?: boolean;
 }
 
 export const FILE_THUMB_MAX_CHARS = 120_000;
@@ -218,6 +220,7 @@ function parseFields(type: VaultItemType, raw: Record<string, unknown>): ItemFie
         size: typeof raw.size === "number" && raw.size >= 0 ? raw.size : 0, fileId: str(raw.fileId, 24),
         ...(typeof raw.sha256 === "string" && /^[0-9a-f]{64}$/.test(raw.sha256) ? { sha256: raw.sha256 } : {}),
         ...(isFileThumb(raw.thumb) ? { thumb: raw.thumb } : {}),
+        ...(raw.template === true ? { template: true } : {}),
       };
     case "folder":
       return { color: str(raw.color, 32) };
