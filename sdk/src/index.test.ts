@@ -50,6 +50,15 @@ describe('Mailora client', () => {
     expect(await requests[1]!.json()).toEqual({ title: 'A' });
   });
 
+  it('waits for the end of the minute when the rate limit is reached', async () => {
+    vi.useFakeTimers();
+    const { mailora, requests } = setup(json({}, 429, { 'retry-after': '60' }), json({ data: [] }));
+    const done = mailora.accounts.list();
+    await vi.advanceTimersByTimeAsync(60_100);
+    expect(await done).toEqual({ data: [] });
+    expect(requests).toHaveLength(2);
+  });
+
   it('never repeats a write that may have been executed', async () => {
     const { mailora, requests } = setup(json({}, 502), new Error('socket closed'));
     expect(await failure(mailora.tasks.create({ title: 'A' }))).toMatchObject({ status: 502 });

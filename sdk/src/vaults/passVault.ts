@@ -7,9 +7,9 @@ import { mergeItem, Vault, type ItemInput, type PassItemType, type VaultItem } f
 /** A Pass vault: logins, notes, cards, identities, one-time codes, SSH keys, Wi-Fi networks. */
 export class PassVault extends Vault {
   /** Items whose name, username, website or tag contains the text. Never searches passwords nor notes. */
-  async search(text: string): Promise<VaultItem[]> {
+  async search(text: string, filter: { trashed?: boolean } = {}): Promise<VaultItem[]> {
     const wanted = text.trim().toLowerCase();
-    return (await this.list()).filter((item) => {
+    return (await this.list(filter)).filter((item) => {
       const urls = item.type === 'login' ? (item as VaultItem<'login'>).fields.urls : [];
       return [item.name, describeItem(item), ...urls, ...item.tags].some((value) => value.toLowerCase().includes(wanted));
     });

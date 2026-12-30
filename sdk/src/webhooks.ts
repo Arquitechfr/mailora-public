@@ -81,3 +81,20 @@ export async function verifyWebhook(options: VerifyWebhookOptions): Promise<Webh
   }
   throw new WebhookVerificationError('No matching signature');
 }
+
+/**
+ * Headers of a call signed like Mailora signs it, to test your endpoint
+ * or to pass events on to it.
+ */
+export async function signWebhook({ payload, secret, id, timestamp = new Date() }: { payload: string; secret: string; id: string; timestamp?: Date }): Promise<Record<string, string>> {
+  const rawKey = fromBase64(secret.replace(/^whsec_/, ''));
+  if (!rawKey?.length) throw new WebhookVerificationError('Invalid signing secret');
+  const key = await crypto.subtle.importKey('raw', rawKey, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const seconds = String(Math.floor(timestamp.getTime() / 1000));
+  const signature = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${id}.${seconds}.${payload}`)));
+  return {
+    'webhook-id': id,
+    'webhook-timestamp': seconds,
+    'webhook-signature': `v1,${btoa(String.fromCharCode(...signature))}`,
+  };
+}

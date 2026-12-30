@@ -46,11 +46,30 @@ describe('mailora api', () => {
     expect(() => parseParams([], '[1]')).toThrow(/JSON object/);
   });
 
+  it('names a missing path parameter instead of calling the API', async () => {
+    const { code, err, requests } = await mailora(['api', 'aliases.list']);
+    expect([code, err, requests]).toEqual([2, 'Missing parameter “accountId”.\n', []]);
+  });
+
+  it('shows the permissions of the key', async () => {
+    const key = () => Response.json({ kind: 'apiKey', name: 'Laptop', scopes: ['mail:read', 'tasks:write'], accountIds: null, vaults: false });
+    expect((await mailora(['status'], key)).out).toContain('Permissions: mail:read, tasks:write');
+    expect(JSON.parse((await mailora(['status', '--json'], key)).out)).toMatchObject({ name: 'Laptop', scopes: ['mail:read', 'tasks:write'] });
+  });
+
   it('reports errors as JSON to a script', async () => {
     const refused = await mailora(['status', '--json'], () => Response.json({ error: { message: 'No', code: 'errors.api.invalidToken' } }, { status: 401 }));
     expect([refused.code, refused.out]).toEqual([1, '']);
     expect(JSON.parse(refused.err)).toEqual({ error: { message: expect.stringContaining('refused this API key'), code: 'errors.api.invalidToken', status: 401 } });
     expect(JSON.parse((await mailora(['nope', '--json'])).err)).toEqual({ error: { message: expect.stringContaining('Unknown command') } });
+  });
+
+  it('announces a wait, and says when to come back after the daily quota', async () => {
+    const answers = [Response.json({}, { status: 429, headers: { 'retry-after': '3' } }), Response.json({ data: [] })];
+    const waited = await mailora(['api', 'accounts.list'], () => answers.shift()!);
+    expect([waited.code, waited.err]).toEqual([0, expect.stringContaining('Waiting 3 s')]);
+    const quota = await mailora(['api', 'accounts.list'], () => Response.json({ error: { message: 'Daily quota reached.' } }, { status: 429, headers: { 'retry-after': '40000' } }));
+    expect(quota.err).toBe('Daily quota reached. Try again in 12 h.\n');
   });
 
   it('says how to use a proxy when Mailora cannot be reached', async () => {

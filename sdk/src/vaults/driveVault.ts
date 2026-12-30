@@ -214,9 +214,9 @@ export class DriveVault extends Vault {
   }
 
   /** Moves a file, or a folder and its content, to the trash. */
-  override async trash(pathOrId: string): Promise<void> {
+  override async trash(pathOrId: string): Promise<VaultItem> {
     await this.sync();
-    await super.trash(this.resolve(pathOrId).record.id);
+    return super.trash(this.resolve(pathOrId).record.id);
   }
 
   /** Takes an entry out of the trash, under a free name when its own was taken meanwhile. */

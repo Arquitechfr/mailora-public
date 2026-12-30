@@ -35,12 +35,11 @@ async function list(io: Io, argv: string[]): Promise<void> {
   const { values, positionals } = readArgs(argv, { type: { type: 'string', short: 't' }, trash: { type: 'boolean' } });
   if (positionals.length > 1) expectArgs(positionals, 'text');
   const [text] = positionals;
-  if (text && values.trash) throw new UsageError('--trash lists everything, without a text to search.');
   const type = values.type === undefined ? undefined : values.type === 'passkey' ? 'passkey' : passType(values.type);
   await withVaults(io, async (vaults) => {
     let found: Located[] = [];
-    if (values.trash) found = await trashed(vaults, values.vault);
-    else for (const vault of passVaults(vaults, values.vault)) for (const item of await (text ? vault.search(text) : vault.list())) found.push({ vault, item });
+    const filter = { trashed: values.trash ?? false };
+    for (const vault of passVaults(vaults, values.vault)) for (const item of await (text ? vault.search(text, filter) : vault.list(filter))) found.push({ vault, item });
     found = found.filter(({ item }) => !type || item.type === type).sort((a, b) => a.item.name.localeCompare(b.item.name));
     if (values.json) return printJson(io, found.map((entry) => view(entry)));
     if (found.length === 0) return note(io, 'Nothing found.');
@@ -176,8 +175,7 @@ async function trash(io: Io, argv: string[]): Promise<void> {
   const [name] = expectArgs(positionals, 'item');
   await withVaults(io, async (vaults) => {
     const { vault, item } = await findItem(vaults, name!, values.vault);
-    await vault.trash(item.id);
-    done(io, values.json, { vault, item: await vault.get(item.id) }, 'Moved to the trash:');
+    done(io, values.json, { vault, item: await vault.trash(item.id) }, 'Moved to the trash:');
   });
 }
 

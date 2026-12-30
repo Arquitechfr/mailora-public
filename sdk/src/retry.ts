@@ -1,9 +1,10 @@
-import { retryAfterOf } from './errors.js';
+import { MailoraError, retryAfterOf } from './errors.js';
 
-const MAX_WAIT_SECONDS = 30;
+/** The rate limit counts per minute: its wait never exceeds one. */
+const MAX_WAIT_SECONDS = 60;
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'PUT']);
 
-function sleep(ms: number, signal: AbortSignal): Promise<void> {
+export function sleep(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     const abort = () => {
       clearTimeout(timer);
@@ -18,14 +19,21 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
+/** A path parameter left out stays as `{name}` in the address: the API would answer with a confusing 404. */
+function assertCompletePath(url: string): void {
+  const missing = /(?:%7B|\{)(\w+)(?:%7D|\})/i.exec(new URL(url).pathname)?.[1];
+  if (missing) throw new MailoraError(`Missing parameter “${missing}”.`, { status: 0, code: 'missing_parameter' });
+}
+
 /**
  * Retries what is safe to retry: 429 for every request (it was not executed),
  * 5xx and network failures for reads, `PUT`, or requests with an `Idempotency-Key`.
- * A wait longer than 30 seconds (daily quota) is left to the caller.
+ * A wait longer than a minute (daily quota) is left to the caller.
  */
 export function fetchWithRetry(fetchImpl: typeof fetch, maxRetries: number): typeof fetch {
   return async (input, init) => {
     const request = new Request(input, init);
+    assertCompletePath(request.url);
     const repeatable = SAFE_METHODS.has(request.method) || request.headers.has('idempotency-key');
     for (let attempt = 0; ; attempt += 1) {
       const last = attempt >= maxRetries;

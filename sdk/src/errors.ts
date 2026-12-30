@@ -3,7 +3,7 @@ export class MailoraError extends Error {
   override readonly name = 'MailoraError';
   /** HTTP status, 0 when the request never got an answer. */
   readonly status: number;
-  /** Stable machine-readable code, for example `errors.message.notFound`. */
+  /** Stable machine-readable code, for example `errors.message.notFound`, or `missing_parameter` when nothing was sent. */
   readonly code: string | undefined;
   readonly reason: string | undefined;
   /** Seconds to wait before trying again, when the API gives it (429). */

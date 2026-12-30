@@ -1,3 +1,5 @@
+import { createInterface } from 'node:readline/promises';
+
 /** Everything a command touches outside its own code, so that tests can replace it. */
 export interface Io {
   env: NodeJS.ProcessEnv;
@@ -5,6 +7,8 @@ export interface Io {
   stdout: NodeJS.WritableStream & { isTTY?: boolean };
   stderr: NodeJS.WritableStream & { isTTY?: boolean };
   fetch?: typeof fetch;
+  /** Ends a command that runs until it is stopped. */
+  signal?: AbortSignal;
 }
 
 /** Wrong use of a command: the message, then a hint, exit code 2. */
@@ -19,6 +23,10 @@ export const printJson = (io: Io, value: unknown): void => line(io, JSON.stringi
 /** Control characters of a name could move the cursor or recolour a terminal. */
 // eslint-disable-next-line no-control-regex
 export const printable = (text: string): string => text.replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ');
+
+/** Text of an e-mail or a note: line breaks stay, nothing else can act on the terminal. */
+// eslint-disable-next-line no-control-regex
+export const printableText = (text: string): string => text.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, ' ');
 
 /** Aligned columns. The last one is never padded. */
 export function table(io: Io, rows: string[][]): void {
@@ -36,6 +44,22 @@ export function sizeText(bytes: number): string {
     unit += 1;
   }
   return `${unit === 0 ? value : value.toFixed(1)} ${units[unit]}`;
+}
+
+/** Text given as `-` comes from the standard input: long, or kept out of the shell history. */
+export const textOrStdin = async (io: Io, value: string): Promise<string> => (value === '-' ? readStdin(io) : value);
+
+/** Something that cannot be brought back: asked for on a terminal, `--yes` in a script. */
+export async function confirm(io: Io, question: string, yes: boolean | undefined): Promise<void> {
+  if (yes) return;
+  if (!io.stdin.isTTY || !io.stderr.isTTY) throw new UsageError(`${question} Add --yes to confirm.`);
+  const reader = createInterface({ input: io.stdin, output: io.stderr });
+  try {
+    const answer = await reader.question(`${question} [y/N] `);
+    if (!/^(y|yes|o|oui)$/i.test(answer.trim())) throw new UsageError('Cancelled.');
+  } finally {
+    reader.close();
+  }
 }
 
 /** The whole standard input, without its final line break. */

@@ -27,3 +27,11 @@ export function splitPair(pair: string, option: string): [string, string] {
   if (at < 1) throw new UsageError(`${option} expects name=value, not “${pair}”.`);
   return [pair.slice(0, at), pair.slice(at + 1)];
 }
+
+/** A whole number from 1 to `max`. */
+export function readCount(text: string | undefined, option: string, fallback: number, max: number): number {
+  if (text === undefined) return fallback;
+  const value = Number(text);
+  if (!Number.isInteger(value) || value < 1 || value > max) throw new UsageError(`${option} goes from 1 to ${max}.`);
+  return value;
+}

@@ -4520,6 +4520,176 @@ export type WebhooksRetryDeliveryResponses = {
 
 export type WebhooksRetryDeliveryResponse = WebhooksRetryDeliveryResponses[keyof WebhooksRetryDeliveryResponses];
 
+export type ListenersCreateData = {
+    body: {
+        events?: Array<'message.received' | 'message.sent' | 'contact.created' | 'contact.updated' | 'contact.deleted' | 'event.created' | 'event.updated' | 'event.deleted' | 'task.created' | 'task.updated' | 'task.completed' | 'task.deleted' | 'booking.created' | 'booking.rescheduled' | 'booking.cancelled'>;
+        /**
+         * Only these mailboxes, for `message.*` events.
+         */
+        accountIds?: Array<string>;
+        /**
+         * Adds the full resource as `data.object`.
+         */
+        includeObject?: boolean;
+    };
+    path?: never;
+    query?: never;
+    url: '/listeners';
+};
+
+export type ListenersCreateErrors = {
+    /**
+     * Invalid request
+     */
+    400: Error;
+    /**
+     * Missing, invalid, expired or revoked credentials
+     */
+    401: Error;
+    /**
+     * Credentials lack the required scope
+     */
+    403: Error;
+    /**
+     * Resource not found or outside the credentials scope
+     */
+    404: Error;
+    /**
+     * Rate limit or daily quota exceeded (see Retry-After)
+     */
+    429: Error;
+};
+
+export type ListenersCreateError = ListenersCreateErrors[keyof ListenersCreateErrors];
+
+export type ListenersCreateResponses = {
+    /**
+     * Success
+     */
+    201: {
+        id: string;
+        events: Array<'message.received' | 'message.sent' | 'contact.created' | 'contact.updated' | 'contact.deleted' | 'event.created' | 'event.updated' | 'event.deleted' | 'task.created' | 'task.updated' | 'task.completed' | 'task.deleted' | 'booking.created' | 'booking.rescheduled' | 'booking.cancelled'>;
+        accountIds: Array<string>;
+        includeObject: boolean;
+        /**
+         * ISO 8601. Moves forward at each read.
+         */
+        expiresAt: string;
+    };
+};
+
+export type ListenersCreateResponse = ListenersCreateResponses[keyof ListenersCreateResponses];
+
+export type ListenersNextData = {
+    body?: never;
+    path: {
+        listenerId: string;
+    };
+    query?: {
+        cursor?: string;
+        waitSeconds?: number;
+    };
+    url: '/listeners/{listenerId}/events';
+};
+
+export type ListenersNextErrors = {
+    /**
+     * Invalid request
+     */
+    400: Error;
+    /**
+     * Missing, invalid, expired or revoked credentials
+     */
+    401: Error;
+    /**
+     * Credentials lack the required scope
+     */
+    403: Error;
+    /**
+     * Resource not found or outside the credentials scope
+     */
+    404: Error;
+    /**
+     * Rate limit or daily quota exceeded (see Retry-After)
+     */
+    429: Error;
+};
+
+export type ListenersNextError = ListenersNextErrors[keyof ListenersNextErrors];
+
+export type ListenersNextResponses = {
+    /**
+     * Success
+     */
+    200: {
+        data: Array<{
+            /**
+             * Unique event id.
+             */
+            id: string;
+            type: 'message.received' | 'message.sent' | 'contact.created' | 'contact.updated' | 'contact.deleted' | 'event.created' | 'event.updated' | 'event.deleted' | 'task.created' | 'task.updated' | 'task.completed' | 'task.deleted' | 'booking.created' | 'booking.rescheduled' | 'booking.cancelled';
+            /**
+             * ISO 8601
+             */
+            timestamp: string;
+            /**
+             * Ids of what changed. `object` holds the full item with `includeObject`.
+             */
+            data: {
+                [key: string]: unknown;
+            };
+        }>;
+        cursor: string | null;
+    };
+};
+
+export type ListenersNextResponse = ListenersNextResponses[keyof ListenersNextResponses];
+
+export type ListenersDeleteData = {
+    body?: never;
+    path: {
+        listenerId: string;
+    };
+    query?: never;
+    url: '/listeners/{listenerId}';
+};
+
+export type ListenersDeleteErrors = {
+    /**
+     * Invalid request
+     */
+    400: Error;
+    /**
+     * Missing, invalid, expired or revoked credentials
+     */
+    401: Error;
+    /**
+     * Credentials lack the required scope
+     */
+    403: Error;
+    /**
+     * Resource not found or outside the credentials scope
+     */
+    404: Error;
+    /**
+     * Rate limit or daily quota exceeded (see Retry-After)
+     */
+    429: Error;
+};
+
+export type ListenersDeleteError = ListenersDeleteErrors[keyof ListenersDeleteErrors];
+
+export type ListenersDeleteResponses = {
+    /**
+     * Success
+     */
+    200: {
+        ok: true;
+    };
+};
+
+export type ListenersDeleteResponse = ListenersDeleteResponses[keyof ListenersDeleteResponses];
+
 export type VaultsListData = {
     body?: never;
     path?: never;

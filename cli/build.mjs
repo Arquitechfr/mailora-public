@@ -21,13 +21,16 @@ const { metafile } = await build({
 });
 await chmod('dist/mailora.mjs', 0o755);
 
+/** Packages whose license is only in their repository. Text: https://github.com/earendil-works/pi/blob/main/LICENSE */
+const MIT_HOLDERS = { '@earendil-works/pi-tui': 'Copyright (c) 2026 Earendil Inc.' };
+
 // Licenses of the packages inside the bundle.
 const folders = new Set(Object.keys(metafile.inputs).flatMap((input) => /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(input)?.[1] ?? []));
 const texts = new Map();
 for (const folder of folders) {
   const { name, version, license } = JSON.parse(await readFile(join(folder, 'package.json'), 'utf8'));
   if (name.startsWith('@mailora/')) continue;
-  const text = await firstText(folder);
+  const text = (await firstText(folder)) ?? (license === 'MIT' && MIT_HOLDERS[name] ? await mitText(MIT_HOLDERS[name]) : null);
   if (!text) throw new Error(`No license file in ${name}, the bundle cannot ship without it (${dirname(folder)})`);
   texts.set(`${name}@${version}`, `${name} ${version} (${license})\n\n${text.trim()}`);
 }
@@ -39,4 +42,9 @@ async function firstText(folder) {
     if (text) return text;
   }
   return null;
+}
+
+/** Our own license is the same text, with another holder. */
+async function mitText(holder) {
+  return (await readFile('LICENSE', 'utf8')).replace(/^Copyright .*$/m, holder);
 }

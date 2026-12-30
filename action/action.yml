@@ -1,0 +1,54 @@
+name: Mailora secrets
+description: Gives the secrets of a Mailora Pass vault to the next steps, decrypted on the runner.
+author: ArquiTech
+branding:
+  icon: lock
+  color: orange
+
+inputs:
+  api-key:
+    description: API key with the "vaults:read" permission, kept in the secrets of your repository.
+    required: true
+  secrets:
+    description: One per line, NAME=mailora://Vault/Item/field
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Install the Mailora command line
+      shell: bash
+      env:
+        ACTION_FOLDER: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        version=$(node -p 'JSON.parse(require("fs").readFileSync(process.env.ACTION_FOLDER + "/../cli/package.json", "utf8")).version')
+        npm install --silent --no-audit --no-fund --ignore-scripts --prefix "$RUNNER_TEMP/mailora-cli" \
+          "https://github.com/Arquitechfr/mailora-public/releases/download/sdk-v$version/mailora-cli-$version.tgz"
+
+    - name: Read the secrets
+      shell: bash
+      env:
+        MAILORA_API_KEY: ${{ inputs.api-key }}
+        MAILORA_NO_UPDATE: '1'
+        MAILORA_SECRETS: ${{ inputs.secrets }}
+      run: |
+        set -euo pipefail
+        file=$(mktemp "$RUNNER_TEMP/mailora-XXXXXX")
+        trap 'rm -f "$file"' EXIT
+        printf '%s\n' "$MAILORA_SECRETS" > "$file"
+        node "$RUNNER_TEMP/mailora-cli/node_modules/@mailora/cli/dist/mailora.mjs" run --env-file "$file" -- node -e '
+          const { appendFileSync } = require("node:fs");
+          const { randomUUID } = require("node:crypto");
+          const names = process.env.MAILORA_SECRETS.split("\n").map((line) => /^\s*(?:export\s+)?([A-Za-z_]\w*)\s*=/.exec(line)?.[1]).filter(Boolean);
+          if (names.length === 0) throw new Error("No secret asked for: one NAME=mailora://Vault/Item/field per line.");
+          const escape = (text) => text.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+          for (const name of names) {
+            const value = process.env[name];
+            // Hidden in the logs: the whole value, then each of its lines.
+            for (const part of new Set([value, ...value.split(/\r?\n/)])) if (part.trim()) console.log(`::add-mask::${escape(part)}`);
+            const end = `end-${randomUUID()}`;
+            appendFileSync(process.env.GITHUB_ENV, `${name}<<${end}\n${value}\n${end}\n`);
+          }
+          console.log(`${names.length} secrets for the next steps: ${names.join(", ")}`);
+        '

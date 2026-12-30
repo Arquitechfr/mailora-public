@@ -1,50 +1,41 @@
+import { CATALOG, type Entry } from './catalog.js';
 import { VERSION } from './version.js';
+
+const rows = (lines: [string, string][]): string => {
+  const width = Math.min(34, Math.max(...lines.map(([left]) => left.length)));
+  return lines.map(([left, right]) => (left.length > width ? `  ${left}\n  ${' '.repeat(width)}  ${right}` : `  ${left.padEnd(width)}  ${right}`)).join('\n');
+};
+
+const groups = [...new Set(CATALOG.map((entry) => entry.group))];
 
 export const HELP = `Mailora ${VERSION}
 
-Usage: mailora <command> [options]
+Usage: mailora                    The interactive space
+       mailora <command> [options]
 
-Account
-  login                          Save an API key (Settings → Developers)
-  logout                         Remove it from this computer
-  status                         Key in use and vaults it opens
-  vaults                         Pass vaults and Drive spaces of the key
+${groups.map((group) => `${group}\n${rows(CATALOG.filter((entry) => entry.group === group).map((entry) => [entry.name.padEnd(12), entry.summary]))}`).join('\n\n')}
 
-Pass
-  pass list [text]               --type <type>, --trash
-  pass get <item>                --field <name> prints one value, --reveal shows secrets
-  pass otp <item>                Current one-time code
-  pass create <type> <name>      --field name=value, --generate, --custom, --hidden, --tag, --notes
-  pass update <item>             Same options, and --name
-  pass trash <item>
-  pass restore <item>
-  password                       New random password, --length <8-128>, --no-symbols
-
-Drive
-  drive ls [path]                --recursive, --trash
-  drive cat <path>               Writes the content to the standard output
-  drive get <path> [local]       A file or a whole folder, --force to replace
-  drive put <local>… [path]      Files or folders. An existing file gets a new version
-  drive mkdir <path>
-  drive mv <from> <to>
-  drive trash <path>
-  drive restore <id>
-
-Programs
-  run --env NAME=mailora://Vault/Item/field -- <program>
-                                 Secrets from Pass in the environment, --env-file <file>
-  api [operation] [name=text] [name:=json]
-                                 Any operation of the API: mail, contacts, events, tasks…
-                                 --data <json>, --output <file>
-  mcp                            MCP server for an AI assistant on this computer
-                                 --read-only, --reveal-secrets, --folder <folder>
-
-Everywhere: --vault <name> when the key opens several, --json, --help
+“mailora <command> --help” lists the actions and options of a command.
+Everywhere: --json for a script, --vault <name> when the key opens several vaults.
 A value of “-” is read from the standard input: it stays out of the shell history.
 
 Environment
-  MAILORA_API_KEY                Used before the saved key
-  MAILORA_API_URL                Another address than https://api.mailora.me/v1
-  MAILORA_CONFIG_DIR             Folder of the saved key
+  MAILORA_API_KEY     Used before the saved key
+  MAILORA_API_URL     Another address than https://api.mailora.me/v1
+  MAILORA_CONFIG_DIR  Folder of the saved key
+  MAILORA_DATA_DIR    Folder of the downloaded versions
+  MAILORA_NO_UPDATE   1: never update by itself
+  MAILORA_LANG        Language of the interactive space: en, fr, es, de, pt-BR, it
 
 Documentation: https://mailora.me/developers`;
+
+/** Help of one command. */
+export function helpOf({ name, summary, args, actions, options, examples }: Entry): string {
+  return [
+    `${summary}.`,
+    `Usage: mailora ${name} ${actions ? '<action> ' : args ? `${args} ` : ''}${options ? '[options]' : ''}`.trimEnd(),
+    actions && `Actions\n${rows(actions.map(([action, values, text]) => [`${action} ${values}`.trimEnd(), text]))}`,
+    options && `Options\n${rows(options)}`,
+    examples && `Examples\n${examples.map((example) => `  ${example}`).join('\n')}`,
+  ].filter(Boolean).join('\n\n');
+}

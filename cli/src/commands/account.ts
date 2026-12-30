@@ -48,11 +48,13 @@ export async function status(io: Io, argv: string[]): Promise<void> {
   const { values, positionals } = readArgs(argv, {});
   expectArgs(positionals);
   const credentials = await needCredentials(io);
+  const { name, scopes } = await apiFor(io, credentials).credentials.get();
   const state = await inspect(io, credentials);
   const { token } = splitApiKey(credentials.apiKey);
   const key = `${token.slice(0, 13)}…`;
-  if (values.json) return printJson(io, { key, source: credentials.source, ...state });
+  if (values.json) return printJson(io, { key, name, scopes, source: credentials.source, ...state });
   line(io, `Key ${key}, from ${credentials.source === 'environment' ? 'MAILORA_API_KEY' : credentialsPath(io)}`);
+  line(io, `Permissions: ${scopes.join(', ')}`);
   describe(io, state);
 }
 

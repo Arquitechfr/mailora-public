@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem
+    url: https://mailora.me/developers
+    about: Do not open an issue. Write to abuse@mailora.me.
+  - name: Help with your account
+    url: https://mailora.me/contact
+    about: Questions about your mailbox, your plan or your password go to the support, not here.

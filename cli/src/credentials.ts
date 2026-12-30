@@ -3,7 +3,7 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { Mailora } from '@mailora/sdk';
 import { openVaults, type Vaults } from '@mailora/sdk/vaults';
-import { UsageError, type Io } from './io.js';
+import { note, UsageError, type Io } from './io.js';
 
 export interface Credentials {
   apiKey: string;
@@ -54,14 +54,27 @@ export async function deleteCredentials(io: Io): Promise<void> {
   await rm(credentialsPath(io), { force: true });
 }
 
+/** The SDK waits by itself when the rate limit is reached: without a word, the terminal would look frozen. */
+function announcingWaits(io: Io): typeof fetch {
+  return async (input, init) => {
+    const response = await (io.fetch ?? fetch)(input, init);
+    const seconds = Number(response.headers.get('retry-after'));
+    if (response.status === 429 && seconds > 2 && seconds <= 60) note(io, `Too many requests this minute. Waiting ${seconds} s…`);
+    return response;
+  };
+}
+
 const clientOptions = (io: Io, { apiKey, baseUrl }: Pick<Credentials, 'apiKey' | 'baseUrl'>) => ({
   apiKey,
   ...(baseUrl ? { baseUrl } : {}),
-  ...(io.fetch ? { fetch: io.fetch } : {}),
+  fetch: announcingWaits(io),
 });
 
 export const apiFor = (io: Io, credentials: Pick<Credentials, 'apiKey' | 'baseUrl'>): Mailora => new Mailora(clientOptions(io, credentials));
 export const vaultsFor = (io: Io, credentials: Pick<Credentials, 'apiKey' | 'baseUrl'>): Promise<Vaults> => openVaults(clientOptions(io, credentials));
+
+/** Client of the key in use. */
+export const connect = async (io: Io): Promise<Mailora> => apiFor(io, await needCredentials(io));
 
 /** Opens the vaults for one command, and erases the keys from memory at the end. */
 export async function withVaults<T>(io: Io, use: (vaults: Vaults) => Promise<T>): Promise<T> {

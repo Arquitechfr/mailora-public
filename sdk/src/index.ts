@@ -1,10 +1,14 @@
 import { createClient } from './generated/client/index.js';
 import { MailoraApi } from './generated/sdk.gen.js';
 import { toMailoraError } from './errors.js';
+import { listenEvents, type ListenOptions } from './listen.js';
 import { fetchWithRetry } from './retry.js';
 import { splitApiKey } from './vaults/secret.js';
+import type { WebhookEvent } from './webhooks.js';
 
 export { MailoraError } from './errors.js';
+export { paginate } from './pagination.js';
+export type { ListenOptions } from './listen.js';
 export * from './webhooks.js';
 export type * from './generated/types.gen.js';
 
@@ -46,5 +50,17 @@ export class Mailora extends MailoraApi {
     });
     client.interceptors.error.use((error, response) => toMailoraError(error, response));
     super({ client });
+  }
+
+  /**
+   * Live events, without a public address: new mail, contacts, events, tasks, bookings.
+   *
+   * @example
+   * for await (const event of mailora.listen({ events: ['message.received'] })) {
+   *   console.log(event.type, event.data.id);
+   * }
+   */
+  listen(options: ListenOptions = {}): AsyncGenerator<WebhookEvent, void, undefined> {
+    return listenEvents(this, options);
   }
 }

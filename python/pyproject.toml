@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mailora"
+version = "0.5.0"
+description = "Mail, contacts, calendars, tasks, bookings and signed webhooks of Mailora."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "ArquiTech" }]
+keywords = ["mailora", "email", "calendar", "webhooks", "api"]
+classifiers = ["Programming Language :: Python :: 3", "Typing :: Typed"]
+
+[project.urls]
+Homepage = "https://mailora.me/developers"
+Source = "https://github.com/Arquitechfr/mailora-public/tree/main/python"
+
+[tool.setuptools]
+packages = ["mailora"]
+
+[tool.setuptools.package-data]
+mailora = ["py.typed"]

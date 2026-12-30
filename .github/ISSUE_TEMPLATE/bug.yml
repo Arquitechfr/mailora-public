@@ -1,0 +1,30 @@
+name: Something does not work
+description: A bug in the API, the SDKs, the command line, the n8n nodes, the GitHub action or an Android app
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Never paste an API key, a password or the content of a message here. This page is public.
+  - type: dropdown
+    id: tool
+    attributes:
+      label: What is it about?
+      options: [Command line, TypeScript SDK, Python SDK, n8n nodes, GitHub action, API or webhooks, MCP server, Android app, Documentation]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too?
+      description: The command or a few lines of code, without your key.
+  - type: input
+    id: version
+    attributes:
+      label: Version and system
+      description: '"mailora --version" and "node --version", or the version of the app and of Android.'

@@ -146,6 +146,12 @@ export class Vault {
     return entry;
   }
 
+  /** Reads the vault only when the item is not in memory: each reading counts in the rate limit. */
+  private async know(id: string): Promise<void> {
+    if (!this.entries.has(id)) await this.sync();
+    this.entry(id);
+  }
+
   /** Decrypted items, without the trash unless asked. */
   async list<T extends VaultItemType = VaultItemType>(filter: { type?: T; trashed?: boolean } = {}): Promise<VaultItem<T>[]> {
     await this.sync();
@@ -160,15 +166,14 @@ export class Vault {
   }
 
   /** Moves an item to the trash. Only the apps can empty it. */
-  async trash(id: string): Promise<void> {
-    await this.sync();
-    this.entry(id);
+  async trash(id: string): Promise<VaultItem> {
+    await this.know(id);
     await this.session.api.items.trash({ vaultId: this.id, itemId: id });
-    await this.sync();
+    return this.get(id);
   }
 
   async restore(id: string): Promise<VaultItem> {
-    await this.sync();
+    await this.know(id);
     if (this.entry(id).record.deletedAt) await this.session.api.items.restore({ vaultId: this.id, itemId: id });
     return this.get(id);
   }
@@ -179,7 +184,7 @@ export class Vault {
 
   /** Writes on the latest state. Another writer never gets erased: the change is computed again on top of theirs. */
   protected async patch(id: string, change: (entry: Entry) => Promise<Omit<UpdateBody, 'vaultId' | 'itemId'>>): Promise<VaultItem> {
-    await this.sync();
+    await this.know(id);
     for (let attempt = 1; ; attempt += 1) {
       const body = await change(this.entry(id));
       try {

@@ -3,7 +3,7 @@
 Mail, contacts, calendars, tasks, bookings, signed webhooks, and Pass and Drive decrypted on your machine. Fully typed. Its only dependencies are [@noble/curves](https://github.com/paulmillr/noble-curves) and [@noble/hashes](https://github.com/paulmillr/noble-hashes), audited, and loaded only for Pass and Drive. Works in Node.js 20+, Deno, Bun and edge runtimes.
 
 ```bash
-npm install https://github.com/Arquitechfr/mailora-public/releases/download/sdk-v0.4.1/mailora-sdk-0.4.1.tgz
+npm install https://github.com/Arquitechfr/mailora-public/releases/download/sdk-v0.5.0/mailora-sdk-0.5.0.tgz
 ```
 
 The archive comes from the [Releases](https://github.com/Arquitechfr/mailora-public/releases) page, with its SHA-256.
@@ -41,11 +41,33 @@ try {
 }
 ```
 
-The SDK waits and retries twice on a rate limit. It retries server and network errors only for reads, or for writes sent with an `Idempotency-Key`, so an email is never sent twice.
+The SDK waits, one minute at most, and retries twice on a rate limit. It retries server and network errors only for reads, or for writes sent with an `Idempotency-Key`, so an email is never sent twice.
 
 ```ts
 await mailora.messages.send({ accountId, ...message, 'Idempotency-Key': `order-${order.id}` });
 ```
+
+## Every page of a list
+
+```ts
+import { paginate } from '@mailora/sdk';
+
+for await (const contact of paginate((page) => mailora.contacts.list({ page, limit: 100 }))) {
+  console.log(contact.email);
+}
+```
+
+## Live events
+
+Events as they happen, without a public address. It reconnects by itself.
+
+```ts
+for await (const event of mailora.listen({ events: ['message.received', 'task.completed'] })) {
+  console.log(event.type, event.data.id);
+}
+```
+
+An event is confirmed when the loop asks for the next one: after a cut, the last one can come again, with the same `id`. Pass a `signal` to end the loop.
 
 ## Webhooks
 
@@ -69,7 +91,7 @@ export async function POST(request: Request) {
 }
 ```
 
-An event can arrive twice after a network failure. Use `event.id` to ignore the second one.
+An event can arrive twice after a network failure. Use `event.id` to ignore the second one. `signWebhook` builds the headers of a call, to test your endpoint.
 
 ## Pass and Drive
 

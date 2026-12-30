@@ -8,7 +8,7 @@ On your own n8n server, then restart n8n:
 
 ```bash
 mkdir -p ~/.n8n/nodes && cd ~/.n8n/nodes
-npm install --omit=peer https://github.com/Arquitechfr/mailora-public/releases/download/sdk-v0.4.1/n8n-nodes-mailora-0.4.1.tgz
+npm install --omit=peer https://github.com/Arquitechfr/mailora-public/releases/download/sdk-v0.5.0/n8n-nodes-mailora-0.5.0.tgz
 ```
 
 In Docker, run the same commands inside the container, with the `/home/node/.n8n` volume. Once the package is on npm, you can also type its name in **Settings → Community nodes**.

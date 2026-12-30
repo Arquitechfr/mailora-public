@@ -1,15 +1,42 @@
 # Mailora command line
 
-[Mailora](https://mailora.me) in your terminal: Pass and Drive decrypted on your machine, secrets for your programs, the whole API, and a local MCP server for your AI assistant.
+[Mailora](https://mailora.me) in your terminal: an interactive space for your mail, calendar, tasks, passwords and files, a command for each of them, secrets for your programs, live events, and a local MCP server for your AI assistant.
 
-One file, no dependency to download, Node.js 20.12 or later. Linux, macOS and Windows.
+![The Mailora space in a terminal](https://raw.githubusercontent.com/Arquitechfr/mailora-public/main/assets/space.svg)
 
 ```bash
-npm install -g https://github.com/Arquitechfr/mailora-public/releases/download/sdk-v0.4.1/mailora-cli-0.4.1.tgz
-mailora login
+curl -fsSL https://raw.githubusercontent.com/Arquitechfr/mailora-public/main/install.sh | sh
 ```
 
-Create the API key in Mailora, Settings → Developers. For Pass and Drive, give it a "Pass and Drive" permission and choose the vaults it opens. `mailora login` keeps it in a file readable by you only. On a server or in CI, set `MAILORA_API_KEY` instead: nothing is written.
+In Windows PowerShell: `irm https://raw.githubusercontent.com/Arquitechfr/mailora-public/main/install.ps1 | iex`. With npm:
+
+```bash
+npm install -g https://github.com/Arquitechfr/mailora-public/releases/download/sdk-v0.5.0/mailora-cli-0.5.0.tgz
+```
+
+One file, no dependency to download. Node.js 20.12 or later, 22.19 for the interactive space. Linux, macOS and Windows.
+
+```bash
+mailora login    # saves an API key, created in Settings → Developers
+mailora          # opens the space
+```
+
+For Pass and Drive, give the key a "Pass and Drive" permission and choose the vaults it opens. `mailora login` keeps it in a file readable by you only. On a server or in CI, set `MAILORA_API_KEY` instead: nothing is written.
+
+It [updates itself](https://github.com/Arquitechfr/mailora-public/blob/main/docs/updates.md) when you open it. `MAILORA_NO_UPDATE=1` stops that.
+
+## Mail, calendar, tasks, contacts
+
+```bash
+mailora mail list --unread
+mailora mail send --to ada@example.com --subject "Report" --text - --attach report.pdf < note.txt
+mailora calendar create "Lunch with Ada" --start "tomorrow 12:30" --minutes 90
+mailora calendar free --minutes 30 --days 3
+mailora tasks add "Send the invoice" --due tomorrow --priority high
+mailora contacts list ada
+```
+
+There is also `booking`, `alias` and `auto-reply`. Every command, action and option: [list of commands](https://github.com/Arquitechfr/mailora-public/blob/main/docs/commands.md), or `mailora <command> --help`.
 
 ## Pass
 
@@ -54,6 +81,16 @@ mailora drive cat /notes.md | grep TODO
 
 Sending a file that exists adds a version, the previous one stays in the history. `trash` moves to the trash, nothing is ever deleted for good from here. A download never replaces a local file without `--force`.
 
+## Live events and webhooks
+
+```bash
+mailora listen --events message.received,task.*
+mailora listen --events message.received --forward-to http://localhost:3000/hook
+mailora webhooks create https://example.com/hook --events message.received
+```
+
+`listen` needs no public address. With `--forward-to`, each event reaches your local program signed like a real webhook.
+
 ## The whole API
 
 ```bash
@@ -94,6 +131,8 @@ What the assistant reads goes to its provider, files of Drive included. Open onl
 
 ## Good to know
 
+- `mailora doctor` finds what is wrong: key, permissions, network, version, clock.
+- `mailora completion <bash|zsh|fish|powershell>` adds completion with the Tab key.
 - `--json` prints data for a script, `--vault <name>` chooses a vault when the key opens several. Errors are then JSON too, on the standard error.
 - Behind a proxy, set `NODE_USE_ENV_PROXY=1` next to `HTTPS_PROXY` (Node.js 24 or later).
 - Exit codes: 0 done, 1 failed, 2 wrong use.

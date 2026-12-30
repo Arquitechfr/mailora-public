@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.js';
 import { buildClientParams, type Client, type ClientMeta, type Options as Options2, type RequestResult, type TDataShape } from './client/index.js';
-import type { AccountsListErrors, AccountsListResponses, AliasesCreateErrors, AliasesCreateResponses, AliasesDeleteErrors, AliasesDeleteResponses, AliasesListErrors, AliasesListResponses, AliasesUpdateErrors, AliasesUpdateResponses, AttachmentsDownloadErrors, AttachmentsDownloadResponses, AutoReplyGetErrors, AutoReplyGetResponses, AutoReplySetErrors, AutoReplySetResponses, BookingPagesCreateErrors, BookingPagesCreateResponses, BookingPagesDeleteErrors, BookingPagesDeleteResponses, BookingPagesListErrors, BookingPagesListResponses, BookingPagesRenewLinkErrors, BookingPagesRenewLinkResponses, BookingPagesUpdateErrors, BookingPagesUpdateResponses, BookingsListErrors, BookingsListResponses, CalendarsFreeSlotsErrors, CalendarsFreeSlotsResponses, CalendarsListErrors, CalendarsListResponses, ContactsCreateErrors, ContactsCreateResponses, ContactsDeleteErrors, ContactsDeleteResponses, ContactsGetErrors, ContactsGetResponses, ContactsListErrors, ContactsListResponses, ContactsUpdateErrors, ContactsUpdateResponses, CredentialsGetErrors, CredentialsGetResponses, DraftsCreateErrors, DraftsCreateResponses, DraftsDeleteErrors, DraftsDeleteResponses, DraftsUpdateErrors, DraftsUpdateResponses, EventsCreateErrors, EventsCreateResponses, EventsDeleteErrors, EventsDeleteResponses, EventsListErrors, EventsListResponses, EventsUpdateErrors, EventsUpdateResponses, FoldersCreateErrors, FoldersCreateResponses, FoldersListErrors, FoldersListResponses, MessagesBatchErrors, MessagesBatchResponses, MessagesForwardErrors, MessagesForwardResponses, MessagesGetErrors, MessagesGetResponses, MessagesListErrors, MessagesListResponses, MessagesReplyErrors, MessagesReplyResponses, MessagesScheduleErrors, MessagesScheduleResponses, MessagesSearchErrors, MessagesSearchResponses, MessagesSendErrors, MessagesSendResponses, MessagesSetTagsErrors, MessagesSetTagsResponses, MessagesThreadErrors, MessagesThreadResponses, ScheduledCancelErrors, ScheduledCancelResponses, ScheduledListErrors, ScheduledListResponses, TagsCreateErrors, TagsCreateResponses, TagsListErrors, TagsListResponses, TaskListsCreateErrors, TaskListsCreateResponses, TaskListsDeleteErrors, TaskListsDeleteResponses, TaskListsListErrors, TaskListsListResponses, TaskListsUpdateErrors, TaskListsUpdateResponses, TasksCompleteErrors, TasksCompleteResponses, TasksCreateErrors, TasksCreateResponses, TasksDeleteErrors, TasksDeleteResponses, TasksListErrors, TasksListResponses, TasksUpdateErrors, TasksUpdateResponses, VaultFilesCompleteErrors, VaultFilesCompleteResponses, VaultFilesCreateErrors, VaultFilesCreateResponses, VaultFilesGetChunkErrors, VaultFilesGetChunkResponses, VaultFilesGetErrors, VaultFilesGetResponses, VaultFilesPutChunkErrors, VaultFilesPutChunkResponses, VaultsChangesErrors, VaultsChangesResponses, VaultsItemsCreateErrors, VaultsItemsCreateResponses, VaultsItemsRestoreErrors, VaultsItemsRestoreResponses, VaultsItemsTrashErrors, VaultsItemsTrashResponses, VaultsItemsUpdateErrors, VaultsItemsUpdateResponses, VaultsListErrors, VaultsListResponses, WebhooksCreateErrors, WebhooksCreateResponses, WebhooksDeleteErrors, WebhooksDeleteResponses, WebhooksDeliveriesErrors, WebhooksDeliveriesResponses, WebhooksListErrors, WebhooksListResponses, WebhooksRetryDeliveryErrors, WebhooksRetryDeliveryResponses, WebhooksRotateSecretErrors, WebhooksRotateSecretResponses, WebhooksTestErrors, WebhooksTestResponses, WebhooksUpdateErrors, WebhooksUpdateResponses } from './types.gen.js';
+import type { AccountsListErrors, AccountsListResponses, AliasesCreateErrors, AliasesCreateResponses, AliasesDeleteErrors, AliasesDeleteResponses, AliasesListErrors, AliasesListResponses, AliasesUpdateErrors, AliasesUpdateResponses, AttachmentsDownloadErrors, AttachmentsDownloadResponses, AutoReplyGetErrors, AutoReplyGetResponses, AutoReplySetErrors, AutoReplySetResponses, BookingPagesCreateErrors, BookingPagesCreateResponses, BookingPagesDeleteErrors, BookingPagesDeleteResponses, BookingPagesListErrors, BookingPagesListResponses, BookingPagesRenewLinkErrors, BookingPagesRenewLinkResponses, BookingPagesUpdateErrors, BookingPagesUpdateResponses, BookingsListErrors, BookingsListResponses, CalendarsFreeSlotsErrors, CalendarsFreeSlotsResponses, CalendarsListErrors, CalendarsListResponses, ContactsCreateErrors, ContactsCreateResponses, ContactsDeleteErrors, ContactsDeleteResponses, ContactsGetErrors, ContactsGetResponses, ContactsListErrors, ContactsListResponses, ContactsUpdateErrors, ContactsUpdateResponses, CredentialsGetErrors, CredentialsGetResponses, DraftsCreateErrors, DraftsCreateResponses, DraftsDeleteErrors, DraftsDeleteResponses, DraftsUpdateErrors, DraftsUpdateResponses, EventsCreateErrors, EventsCreateResponses, EventsDeleteErrors, EventsDeleteResponses, EventsListErrors, EventsListResponses, EventsUpdateErrors, EventsUpdateResponses, FoldersCreateErrors, FoldersCreateResponses, FoldersListErrors, FoldersListResponses, ListenersCreateErrors, ListenersCreateResponses, ListenersDeleteErrors, ListenersDeleteResponses, ListenersNextErrors, ListenersNextResponses, MessagesBatchErrors, MessagesBatchResponses, MessagesForwardErrors, MessagesForwardResponses, MessagesGetErrors, MessagesGetResponses, MessagesListErrors, MessagesListResponses, MessagesReplyErrors, MessagesReplyResponses, MessagesScheduleErrors, MessagesScheduleResponses, MessagesSearchErrors, MessagesSearchResponses, MessagesSendErrors, MessagesSendResponses, MessagesSetTagsErrors, MessagesSetTagsResponses, MessagesThreadErrors, MessagesThreadResponses, ScheduledCancelErrors, ScheduledCancelResponses, ScheduledListErrors, ScheduledListResponses, TagsCreateErrors, TagsCreateResponses, TagsListErrors, TagsListResponses, TaskListsCreateErrors, TaskListsCreateResponses, TaskListsDeleteErrors, TaskListsDeleteResponses, TaskListsListErrors, TaskListsListResponses, TaskListsUpdateErrors, TaskListsUpdateResponses, TasksCompleteErrors, TasksCompleteResponses, TasksCreateErrors, TasksCreateResponses, TasksDeleteErrors, TasksDeleteResponses, TasksListErrors, TasksListResponses, TasksUpdateErrors, TasksUpdateResponses, VaultFilesCompleteErrors, VaultFilesCompleteResponses, VaultFilesCreateErrors, VaultFilesCreateResponses, VaultFilesGetChunkErrors, VaultFilesGetChunkResponses, VaultFilesGetErrors, VaultFilesGetResponses, VaultFilesPutChunkErrors, VaultFilesPutChunkResponses, VaultsChangesErrors, VaultsChangesResponses, VaultsItemsCreateErrors, VaultsItemsCreateResponses, VaultsItemsRestoreErrors, VaultsItemsRestoreResponses, VaultsItemsTrashErrors, VaultsItemsTrashResponses, VaultsItemsUpdateErrors, VaultsItemsUpdateResponses, VaultsListErrors, VaultsListResponses, WebhooksCreateErrors, WebhooksCreateResponses, WebhooksDeleteErrors, WebhooksDeleteResponses, WebhooksDeliveriesErrors, WebhooksDeliveriesResponses, WebhooksListErrors, WebhooksListResponses, WebhooksRetryDeliveryErrors, WebhooksRetryDeliveryResponses, WebhooksRotateSecretErrors, WebhooksRotateSecretResponses, WebhooksTestErrors, WebhooksTestResponses, WebhooksUpdateErrors, WebhooksUpdateResponses } from './types.gen.js';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -2257,6 +2257,101 @@ export class Webhooks extends HeyApiClient {
     }
 }
 
+export class Listeners extends HeyApiClient {
+    /**
+     * Listen to events live
+     *
+     * Same events as webhooks, read by your program instead of being sent to an address: nothing to expose on the internet. Then call `listeners.next` in a loop. A listener nobody reads ends after a few minutes. Each event requires the read scope of its resource. Without `events`: every event these credentials can read.
+     */
+    public create<ThrowOnError extends boolean = true>(parameters?: {
+        events?: Array<'message.received' | 'message.sent' | 'contact.created' | 'contact.updated' | 'contact.deleted' | 'event.created' | 'event.updated' | 'event.deleted' | 'task.created' | 'task.updated' | 'task.completed' | 'task.deleted' | 'booking.created' | 'booking.rescheduled' | 'booking.cancelled'>;
+        accountIds?: Array<string>;
+        includeObject?: boolean;
+    }, options?: Options<never, ThrowOnError>): RequestResult<ListenersCreateResponses, ListenersCreateErrors, ThrowOnError, 'data'> {
+        const params = buildClientParams([parameters], [{ args: [
+                    { in: 'body', key: 'events' },
+                    { in: 'body', key: 'accountIds' },
+                    { in: 'body', key: 'includeObject' }
+                ] }]);
+        return (options?.client ?? this.client).post<ListenersCreateResponses, ListenersCreateErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            security: [{
+                    key: 'apiKey',
+                    scheme: 'bearer',
+                    type: 'http'
+                }, {
+                    key: 'oauth2',
+                    scheme: 'bearer',
+                    type: 'http'
+                }],
+            url: '/listeners',
+            ...options,
+            ...params,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options?.headers,
+                ...params.headers
+            }
+        });
+    }
+    
+    /**
+     * Wait for the next events
+     *
+     * Answers as soon as an event arrives, or with an empty list after `waitSeconds`. Pass the returned `cursor` to the next call: it confirms what you received. Without it, the same events come back.
+     */
+    public next<ThrowOnError extends boolean = true>(parameters: {
+        listenerId: string;
+        cursor?: string;
+        waitSeconds?: number;
+    }, options?: Options<never, ThrowOnError>): RequestResult<ListenersNextResponses, ListenersNextErrors, ThrowOnError, 'data'> {
+        const params = buildClientParams([parameters], [{ args: [
+                    { in: 'path', key: 'listenerId' },
+                    { in: 'query', key: 'cursor' },
+                    { in: 'query', key: 'waitSeconds' }
+                ] }]);
+        return (options?.client ?? this.client).get<ListenersNextResponses, ListenersNextErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            security: [{
+                    key: 'apiKey',
+                    scheme: 'bearer',
+                    type: 'http'
+                }, {
+                    key: 'oauth2',
+                    scheme: 'bearer',
+                    type: 'http'
+                }],
+            url: '/listeners/{listenerId}/events',
+            ...options,
+            ...params
+        });
+    }
+    
+    /**
+     * Stop listening
+     */
+    public delete<ThrowOnError extends boolean = true>(parameters: {
+        listenerId: string;
+    }, options?: Options<never, ThrowOnError>): RequestResult<ListenersDeleteResponses, ListenersDeleteErrors, ThrowOnError, 'data'> {
+        const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'listenerId' }] }]);
+        return (options?.client ?? this.client).delete<ListenersDeleteResponses, ListenersDeleteErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            security: [{
+                    key: 'apiKey',
+                    scheme: 'bearer',
+                    type: 'http'
+                }, {
+                    key: 'oauth2',
+                    scheme: 'bearer',
+                    type: 'http'
+                }],
+            url: '/listeners/{listenerId}',
+            ...options,
+            ...params
+        });
+    }
+}
+
 export class Items extends HeyApiClient {
     /**
      * Create an encrypted item
@@ -2710,6 +2805,11 @@ export class MailoraApi extends HeyApiClient {
     private _webhooks?: Webhooks;
     get webhooks(): Webhooks {
         return this._webhooks ??= new Webhooks({ client: this.client });
+    }
+    
+    private _listeners?: Listeners;
+    get listeners(): Listeners {
+        return this._listeners ??= new Listeners({ client: this.client });
     }
     
     private _vaults?: Vaults;
