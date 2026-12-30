@@ -71,3 +71,8 @@ export function currentFileId(item: { fileIds: string[]; liveFileId?: string | n
   if (item.liveFileId && item.fileIds.includes(item.liveFileId)) return item.liveFileId;
   return item.fileIds.length === 1 ? item.fileIds[0]! : null;
 }
+
+export function fileMarks(data: VaultItemData | null | undefined): Pick<FileFields, "template" | "kept"> {
+  const { template, kept } = (data?.fields ?? {}) as Partial<FileFields>;
+  return { ...(template ? { template } : {}), ...(kept ? { kept } : {}) };
+}

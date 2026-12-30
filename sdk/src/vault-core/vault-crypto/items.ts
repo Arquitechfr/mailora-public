@@ -78,6 +78,11 @@ export interface TotpFields {
   period: number;
 }
 
+export const KEPT_KINDS = ["signature", "dictionary"] as const;
+export type KeptKind = (typeof KEPT_KINDS)[number];
+
+export const VERSION_NAME_MAX = 80;
+
 export interface FileFields {
   fileName: string;
   mimeType: string;
@@ -90,6 +95,10 @@ export interface FileFields {
   thumb?: string;
 
   template?: boolean;
+
+  kept?: KeptKind;
+
+  versionName?: string;
 }
 
 export const FILE_THUMB_MAX_CHARS = 120_000;
@@ -221,6 +230,8 @@ function parseFields(type: VaultItemType, raw: Record<string, unknown>): ItemFie
         ...(typeof raw.sha256 === "string" && /^[0-9a-f]{64}$/.test(raw.sha256) ? { sha256: raw.sha256 } : {}),
         ...(isFileThumb(raw.thumb) ? { thumb: raw.thumb } : {}),
         ...(raw.template === true ? { template: true } : {}),
+        ...(KEPT_KINDS.some((kind) => kind === raw.kept) ? { kept: raw.kept as KeptKind } : {}),
+        ...(str(raw.versionName) ? { versionName: str(raw.versionName, VERSION_NAME_MAX) } : {}),
       };
     case "folder":
       return { color: str(raw.color, 32) };
