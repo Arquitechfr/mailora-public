@@ -39,7 +39,7 @@ mailora mail send --to ada@example.com --subject "Report" --text - --attach repo
 | `mark <read\|unread\|star\|unstar\|archive\|trash\|junk> <id>…` | Sort messages |
 | `move <id>…` | Move to another folder |
 | `folders` | Folders and unread messages |
-| `accounts` | Mailboxes of the key |
+| `accounts` | Mailboxes you gave access to |
 | `scheduled` | Messages waiting to be sent, --cancel \<id> |
 
 | Option | |
@@ -281,7 +281,7 @@ mailora drive ls
 
 ### vaults
 
-Pass vaults and Drive spaces of the key.
+Pass vaults and Drive spaces your key opens.
 
 ```bash
 mailora vaults
@@ -379,15 +379,19 @@ mailora mcp
 
 ### login
 
-Save an API key (Settings → Developers).
+Sign in with your account, or save an API key.
 
 ```bash
 mailora login
 ```
 
+| Option | |
+| --- | --- |
+| `--key` | Paste a key without opening the interactive space |
+
 ### logout
 
-Remove it from this computer.
+Sign out and forget the key on this computer.
 
 ```bash
 mailora logout
@@ -395,7 +399,7 @@ mailora logout
 
 ### status
 
-Key in use and what it opens.
+Account or key in use, and what it opens.
 
 ```bash
 mailora status

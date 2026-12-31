@@ -14,11 +14,18 @@ You need no administrator rights, whatever the way you installed it: new version
 
 ## What is checked
 
-1. The version and the SHA-256 fingerprint come from Mailora, over https. The file comes from the [Releases](../../../releases) of this repository.
-2. A file with another fingerprint, or with anything unexpected inside, is refused.
-3. The new version must start on your computer before it replaces the current one. Otherwise yours stays in place, and `mailora doctor` tells why.
+1. The version, its SHA-256 fingerprint and its signature come from Mailora, over https. The file comes from the [Releases](../../../releases) of this repository.
+2. The version and the fingerprint must be **signed by Mailora**. Without a valid signature, nothing is downloaded.
+3. A file with another fingerprint, or with anything unexpected inside, is refused. So is a version older than yours.
+4. The new version must start on your computer before it replaces the current one. Otherwise yours stays in place, and `mailora doctor` tells why.
 
 The request says nothing about you: neither your key nor your address, not even the version you have.
+
+The signing key is not on the servers of Mailora. Someone who took control of them, or of this repository, could not make your computer install something else. `install.sh` and `install.ps1` make the same checks.
+
+The two public keys (Ed25519) are in [`signature.ts`](../cli/src/update/signature.ts). The second one is kept offline, to replace the first if it were ever lost. The signed text is `mailora-cli <version> <sha256>`, and the signature is in [`cli.signature`](https://api.mailora.me/api/desktop/public-repo).
+
+An installation with npm does not check the signature, npm has no way to: later updates do.
 
 ## Your choice
 

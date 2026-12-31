@@ -7,6 +7,10 @@ export interface Io {
   stdout: NodeJS.WritableStream & { isTTY?: boolean };
   stderr: NodeJS.WritableStream & { isTTY?: boolean };
   fetch?: typeof fetch;
+  /** Opens a web page. Default: the browser of this computer. */
+  openPage?: (url: string) => void;
+  /** Keys that may sign an update. Default: those of Mailora. No variable changes them. */
+  signingKeys?: readonly string[];
   /** Ends a command that runs until it is stopped. */
   signal?: AbortSignal;
 }

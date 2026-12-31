@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-mailora",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Mailora in n8n: mail, contacts, calendars, tasks, booking pages, and Pass and Drive decrypted on your n8n server.",
   "license": "MIT",
   "author": {

@@ -24,9 +24,10 @@
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Arquitechfr/mailora-public/main/install.sh | sh
-mailora login
 mailora
 ```
+
+Sign in with your Mailora account, in your browser, or with an API key.
 
 <p align="center"><img src="assets/space.svg" alt="The Mailora space: unread messages, events and tasks of the day, then the list of commands" width="760"></p>
 
@@ -70,12 +71,12 @@ mailora run --env DB_PASSWORD=mailora://Work/Database/password -- node server.js
 
 ## In your code
 
-Create your API key in Mailora, **Settings → Developers**, with only the permissions your program needs.
+Create your API key in Mailora, **Settings → Developers**, with only the permissions your program needs. For a program used by other people, let them [sign in with their account](docs/api.md#sign-in-with-an-account) instead.
 
 **TypeScript**, for Node.js, Deno, Bun and edge runtimes:
 
 ```bash
-npm install https://github.com/Arquitechfr/mailora-public/releases/download/sdk-v0.5.0/mailora-sdk-0.5.0.tgz
+npm install https://github.com/Arquitechfr/mailora-public/releases/download/sdk-v0.6.0/mailora-sdk-0.6.0.tgz
 ```
 
 ```ts
@@ -88,7 +89,7 @@ await mailora.tasks.create({ title: 'Call the plumber' });
 **Python**, 3.9 or later:
 
 ```bash
-pip install "https://github.com/Arquitechfr/mailora-public/archive/refs/tags/sdk-v0.5.0.zip#subdirectory=python"
+pip install "https://github.com/Arquitechfr/mailora-public/archive/refs/tags/sdk-v0.6.0.zip#subdirectory=python"
 ```
 
 ```python
@@ -98,6 +99,15 @@ from mailora import Mailora
 mailora = Mailora(os.environ["MAILORA_API_KEY"])
 mailora.tasks.create(title="Call the plumber")
 ```
+
+## "Sign in with Mailora" on your site
+
+```html
+<script src="https://mailora.me/connect/v1.js" async></script>
+<mailora-login client-id="mlrapp_…" redirect-uri="https://example.com/login"></mailora-login>
+```
+
+One button, no tracking, and nothing but the identity: people choose to share their name, and can mask their address. [The guide](docs/sign-in.md).
 
 ## Work on a webhook without a public address
 

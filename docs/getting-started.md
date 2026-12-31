@@ -1,6 +1,8 @@
 # Getting started
 
-## 1. Create a key
+To use Mailora in a terminal, go straight to [step 3](#3-install-the-command-line): it signs in with your account.
+
+## 1. Create a key for your program
 
 In Mailora, open **Settings → Developers** and create an API key. You choose:
 
@@ -40,18 +42,19 @@ Windows, in PowerShell:
 irm https://raw.githubusercontent.com/Arquitechfr/mailora-public/main/install.ps1 | iex
 ```
 
-Both install in your own folder, without administrator rights, after checking the fingerprint of the file. With npm, if you prefer:
+Both install in your own folder, without administrator rights, after checking that the file is [signed by Mailora](updates.md#what-is-checked). With npm, if you prefer:
 
 ```bash
-npm install -g https://github.com/Arquitechfr/mailora-public/releases/download/sdk-v0.5.0/mailora-cli-0.5.0.tgz
+npm install -g https://github.com/Arquitechfr/mailora-public/releases/download/sdk-v0.6.0/mailora-cli-0.6.0.tgz
 ```
 
 Then:
 
 ```bash
-mailora login    # saves the key, readable by you only
-mailora          # opens the interactive space
+mailora
 ```
+
+It asks how you want to sign in: with your account in the browser, or with an API key. For Pass and Drive you need a key that opens them, and it asks for it when the time comes.
 
 It then [updates itself](updates.md).
 
@@ -61,4 +64,4 @@ It then [updates itself](updates.md).
 mailora doctor
 ```
 
-It checks the key, its permissions, the network, the version and the clock, and says what to do. See also [Troubleshooting](troubleshooting.md).
+It checks your access, its permissions, the network, the version and the clock, and says what to do. See also [Troubleshooting](troubleshooting.md).

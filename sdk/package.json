@@ -1,6 +1,6 @@
 {
   "name": "@mailora/sdk",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Official TypeScript SDK for the Mailora API: mail, contacts, calendars, tasks, bookings, signed webhooks, and Pass and Drive decrypted on your machine.",
   "license": "MIT",
   "type": "module",
@@ -37,6 +37,10 @@
     "./webhooks": {
       "types": "./dist/webhooks.d.ts",
       "default": "./dist/webhooks.js"
+    },
+    "./oauth": {
+      "types": "./dist/oauth/index.d.ts",
+      "default": "./dist/oauth/index.js"
     },
     "./vaults": {
       "types": "./dist/vaults/index.d.ts",

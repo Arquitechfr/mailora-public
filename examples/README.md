@@ -13,6 +13,8 @@ export MAILORA_API_KEY=mlr_live_...
 | [`node/live-events.mjs`](node/live-events.mjs) | Prints the messages that arrive, live | `mail:read` |
 | [`node/pass.mjs`](node/pass.mjs) | Prints a login of Pass as environment variables, decrypted locally | `vaults:read` |
 | [`node/drive-backup.mjs`](node/drive-backup.mjs) | Sends a local file to an encrypted Drive folder | `vaults:write` |
+| [`node/sign-in-server.mjs`](node/sign-in-server.mjs) | "Sign in with Mailora" on a site with a server | none, see [the guide](../docs/sign-in.md) |
+| [`browser/sign-in.html`](browser/sign-in.html) | "Sign in with Mailora" on a page without a server | none |
 | [`python/create_task.py`](python/create_task.py) | Creates a task, standard library only | `tasks:write` |
 | [`python/live_events.py`](python/live_events.py) | Prints the messages that arrive, live | `mail:read` |
 | [`curl/contacts.sh`](curl/contacts.sh) | Lists your contacts | `contacts:read` |

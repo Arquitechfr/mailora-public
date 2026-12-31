@@ -1,9 +1,9 @@
-import { credentialsPath, deleteCredentials, saveCredentials } from '../credentials.js';
+import { credentialsPath } from '../credentials.js';
 import { diagnose } from '../commands/doctor.js';
 import { eventsBetween } from '../commands/calendar.js';
 import { dueToday } from '../commands/tasks.js';
-import { apiFor } from '../credentials.js';
 import { UsageError } from '../io.js';
+import { forget } from '../signIn.js';
 import { install, latestRelease } from '../update/install.js';
 import { compareVersions } from '../update/versions.js';
 import { VERSION } from '../version.js';
@@ -13,6 +13,7 @@ import type { Texts } from './texts/en.js';
 import { bookingView, calendarView, contactsView, tasksView } from './views/agenda.js';
 import { compose } from './views/compose.js';
 import { mailView } from './views/mail.js';
+import { signInView } from './views/signIn.js';
 import { driveView, passView, passwordView } from './views/vaults.js';
 
 export interface Slash {
@@ -20,29 +21,24 @@ export interface Slash {
   text: keyof Texts;
   /** Takes a text after its name. */
   search?: true;
+  /** Needs a connection: the space offers to sign in first. */
+  online?: true;
   run: (context: Context, text: string) => Promise<void>;
 }
 
 async function login(context: Context): Promise<void> {
-  const { ui, io } = context;
-  const { t } = ui;
-  const apiKey = (await ui.ask(t('askKey', { url: DEVELOPERS_URL }), { secret: true }))?.trim();
-  if (!apiKey) return;
-  if (!apiKey.startsWith('mlr_')) return ui.failure(t('keyStart'));
-  const baseUrl = io.env.MAILORA_API_URL || undefined;
-  const key = await context.attempt(t('checking'), apiFor(io, { apiKey, baseUrl }).credentials.get());
-  if (!key) return;
-  await saveCredentials(io, { apiKey, baseUrl });
-  await context.reconnect();
-  ui.print(`${ui.theme.good('✓')} ${t('connected', { name: ui.plain(key.name) })}${io.env.MAILORA_API_KEY ? `\n${t('envKey')}` : ''}`);
-  await summary(context);
+  if (await signInView(context)) await summary(context);
 }
 
 async function logout(context: Context): Promise<void> {
   const { ui, io } = context;
-  await deleteCredentials(io);
+  const { t } = ui;
+  const { accountEnded, hadKey } = await forget(io);
   await context.reconnect();
-  ui.print(`${ui.t('disconnected', { url: DEVELOPERS_URL })}${io.env.MAILORA_API_KEY ? `\n${ui.t('envKey')}` : ''}`);
+  ui.print([
+    accountEnded === true && t('signedOut'), accountEnded === false && t('signedOutOffline', { url: DEVELOPERS_URL }), hadKey && t('disconnected', { url: DEVELOPERS_URL }),
+    accountEnded === null && !hadKey && t('notConnected'), io.env.MAILORA_API_KEY && t('envKey'),
+  ].filter(Boolean).join('\n'));
 }
 
 async function status(context: Context): Promise<void> {
@@ -52,7 +48,7 @@ async function status(context: Context): Promise<void> {
   if (!key) return;
   const vaults = context.opensVaults ? await context.attempt(ui.t('opening'), context.vaults()) : null;
   ui.print([
-    bold(ui.plain(key.name)), dim(context.io.env.MAILORA_API_KEY ? 'MAILORA_API_KEY' : credentialsPath(context.io)),
+    bold(context.signedIn ? ui.t('accountInUse') : ui.plain(key.name)), dim(context.io.env.MAILORA_API_KEY ? 'MAILORA_API_KEY' : credentialsPath(context.io)),
     `${ui.t('permissions')}: ${key.scopes.join(', ')}`,
     ...(vaults ? vaults.list().map((vault) => `${vault.app === 'pass' ? 'Pass' : 'Drive'}: ${ui.plain(vault.name)}`) : []),
   ].join('\n'));
@@ -110,19 +106,19 @@ function help(context: Context): void {
 export class Exit extends Error {}
 
 export const SLASH: Slash[] = [
-  { name: 'mail', text: 'cmdMail', search: true, run: mailView },
-  { name: 'write', text: 'cmdWrite', run: (context) => compose(context) },
-  { name: 'calendar', text: 'cmdCalendar', run: calendarView },
-  { name: 'tasks', text: 'cmdTasks', run: tasksView },
-  { name: 'contacts', text: 'cmdContacts', search: true, run: contactsView },
-  { name: 'booking', text: 'cmdBooking', run: bookingView },
-  { name: 'pass', text: 'cmdPass', search: true, run: passView },
-  { name: 'drive', text: 'cmdDrive', run: driveView },
+  { name: 'mail', text: 'cmdMail', online: true, search: true, run: mailView },
+  { name: 'write', text: 'cmdWrite', online: true, run: (context) => compose(context) },
+  { name: 'calendar', text: 'cmdCalendar', online: true, run: calendarView },
+  { name: 'tasks', text: 'cmdTasks', online: true, run: tasksView },
+  { name: 'contacts', text: 'cmdContacts', online: true, search: true, run: contactsView },
+  { name: 'booking', text: 'cmdBooking', online: true, run: bookingView },
+  { name: 'pass', text: 'cmdPass', online: true, search: true, run: passView },
+  { name: 'drive', text: 'cmdDrive', online: true, run: driveView },
   { name: 'password', text: 'cmdPassword', run: passwordView },
-  { name: 'listen', text: 'cmdListen', run: listen },
+  { name: 'listen', text: 'cmdListen', online: true, run: listen },
   { name: 'login', text: 'cmdLogin', run: login },
   { name: 'logout', text: 'cmdLogout', run: logout },
-  { name: 'status', text: 'cmdStatus', run: status },
+  { name: 'status', text: 'cmdStatus', online: true, run: status },
   { name: 'doctor', text: 'cmdDoctor', run: doctor },
   { name: 'update', text: 'cmdUpdate', run: update },
   { name: 'language', text: 'cmdLanguage', run: language },
@@ -131,11 +127,11 @@ export const SLASH: Slash[] = [
   { name: 'exit', text: 'cmdExit', run: async () => { throw new Exit(); } },
 ];
 
-/** The day at a glance. What the key may not read is left out. */
+/** The day at a glance. What this access may not read is left out. */
 export async function summary(context: Context): Promise<void> {
   const { ui } = context;
   const { t, theme } = ui;
-  if (!context.connected) return ui.print(t('welcome', { url: DEVELOPERS_URL }));
+  if (!context.connected) return ui.print(t('notConnected'));
   let failure: unknown = null;
   const skip = (error: unknown) => {
     // A missing permission is a choice of the person, anything else deserves a word.

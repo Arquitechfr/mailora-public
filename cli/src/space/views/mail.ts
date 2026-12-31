@@ -1,6 +1,5 @@
 import { nameOf, saveAttachments, type Message } from '../../commands/mail.js';
 import type { Context } from '../context.js';
-import { openPage } from '../system.js';
 import type { Choice, Keys } from '../ui.js';
 import { compose, forward, reply } from './compose.js';
 
@@ -89,7 +88,7 @@ export async function openMessage(context: Context, summary: Message): Promise<b
     if (key === null) return changed;
     if (key === 'r' || key === 'a') await reply(context, message.id, nameOf(message.from), key === 'a');
     else if (key === 'f') await forward(context, message.id);
-    else if (key === 'w') openPage(message.webUrl);
+    else if (key === 'w') context.openPage(message.webUrl);
     else if (key === 'p') {
       const saved = await context.attempt(t('loading'), saveAttachments(api, message.id, files, '.'));
       if (saved) ui.print(saved.map(({ file }) => `${theme.good('✓')} ${t('savedFile', { file: ui.plain(file) })}`).join('\n'));

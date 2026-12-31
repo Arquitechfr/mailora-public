@@ -2,8 +2,8 @@
 #
 #   irm https://raw.githubusercontent.com/Arquitechfr/mailora-public/main/install.ps1 | iex
 #
-# It reads the latest version and its fingerprint from Mailora, downloads the
-# archive from GitHub, checks it, and writes in %LOCALAPPDATA%\Mailora:
+# It reads the latest version and its signature from Mailora, downloads the
+# archive from GitHub, checks both with the keys below, and writes in %LOCALAPPDATA%\Mailora:
 #   cli   the program
 #   bin   the "mailora" command, added to your PATH
 # To remove it: delete both folders, and run "mailora logout" first to forget the key.
@@ -14,6 +14,8 @@ function Install-Mailora {
   $manifest = if ($env:MAILORA_UPDATE_URL) { $env:MAILORA_UPDATE_URL } else { 'https://api.mailora.me/api/desktop/public-repo' }
   $data = if ($env:MAILORA_DATA_DIR) { $env:MAILORA_DATA_DIR } else { Join-Path $env:LOCALAPPDATA 'Mailora' }
   $bin = Join-Path $data 'bin'
+  # Keys that may sign a version. Their private halves are not on the servers of Mailora.
+  $keys = 'MCowBQYDK2VwAyEAcIGseA3Dt9D+bhkA8f2YitLpwtXGb8YtACgaT0cT+PA=', 'MCowBQYDK2VwAyEAgH5WcJhETJQICQZwEZ9rtU+Lr9C/Q0/0asu+Q9xBFik='
 
   if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw 'Node.js 20.12 or later is needed: https://nodejs.org' }
   $node = [version](node -p 'process.versions.node')
@@ -26,6 +28,18 @@ function Install-Mailora {
   $work = Join-Path $data "install-$([guid]::NewGuid().ToString('n'))"
   New-Item -ItemType Directory $work | Out-Null
   try {
+    # The version and the fingerprint must be signed: a stolen server alone cannot change what you install.
+    $verify = Join-Path $work 'verify.cjs'
+    Set-Content $verify -Encoding ascii @'
+const { createPublicKey, verify } = require('crypto');
+const [version, sha256, signature, ...keys] = process.argv.slice(2);
+const signed = (key) => verify(null, Buffer.from(`mailora-cli ${version} ${sha256}`), createPublicKey({ key: Buffer.from(key, 'base64'), format: 'der', type: 'spki' }), Buffer.from(signature, 'base64'));
+process.exit(keys.some(signed) ? 0 : 1);
+'@
+    $signature = if ($cli.signature -match '^[A-Za-z0-9+/]{86}==$') { $cli.signature } else { 'none' }
+    node $verify $cli.version $cli.sha256.ToLowerInvariant() $signature $keys
+    if ($LASTEXITCODE -ne 0) { throw "Version $($cli.version) is not signed by Mailora. Nothing was installed." }
+
     Write-Host "Downloading Mailora $($cli.version)..."
     $archive = Join-Path $work 'mailora.tgz'
     Invoke-WebRequest $cli.url -OutFile $archive -UseBasicParsing

@@ -3,7 +3,7 @@
 Mail, contacts, calendars, tasks, bookings and signed webhooks of [Mailora](https://mailora.me). Python 3.9 or later, no dependency.
 
 ```bash
-pip install "https://github.com/Arquitechfr/mailora-public/archive/refs/tags/sdk-v0.5.0.zip#subdirectory=python"
+pip install "https://github.com/Arquitechfr/mailora-public/archive/refs/tags/sdk-v0.6.0.zip#subdirectory=python"
 ```
 
 Create a key in Mailora, **Settings → Developers**, and keep it out of your code:
@@ -23,6 +23,23 @@ mailora.tasks.create(title="Call the plumber", due="2027-01-15", priority=1)
 Every operation of the [API reference](https://mailora.me/developers) is a method: `messages.send` is `mailora.messages.send(...)`, and `taskLists.list` is `mailora.task_lists.list()`. Parameters are named, in `snake_case`. Answers are plain dictionaries, with the field names of the API.
 
 A parameter left out changes nothing. `None` clears a field: `mailora.tasks.update(task_id=id, due=None)`.
+
+## Sign in with a Mailora account
+
+Instead of an API key, a person can approve your program in their browser:
+
+```python
+from mailora import Mailora, OAuthSession, sign_in
+
+tokens = sign_in("My notes", scopes=["account:read", "tasks:write"])
+save(tokens)
+
+mailora = Mailora(OAuthSession(tokens, save=save))
+```
+
+`save` is yours: tokens are a plain dictionary, to keep like a password. Give `client_id=tokens["client_id"]` the next time instead of the name. For a web application, use `register_client` once, then `start_sign_in` and `finish_sign_in`.
+
+Access tokens last one hour and are renewed for you. A refresh token works once: always save the new ones, and do not renew the same tokens from two processes at the same time. When the sign-in has ended, the error has the code `sign_in_expired`. `sign_out(tokens)` ends the access.
 
 ## Every page of a list
 

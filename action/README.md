@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: Arquitechfr/mailora-public/action@sdk-v0.5.0
+      - uses: Arquitechfr/mailora-public/action@sdk-v0.6.0
         with:
           api-key: ${{ secrets.MAILORA_API_KEY }}
           secrets: |

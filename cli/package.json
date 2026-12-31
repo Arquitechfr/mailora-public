@@ -1,6 +1,6 @@
 {
   "name": "@mailora/cli",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Mailora in your terminal: Pass and Drive decrypted on your machine, secrets for your programs, the whole API, and a local MCP server.",
   "license": "MIT",
   "type": "module",

@@ -40,7 +40,7 @@ describe('mailora api', () => {
 
   it('explains refusals and wrong parameters', async () => {
     const refused = await mailora(['api', 'accounts.list'], () => Response.json({ error: { message: 'No' } }, { status: 401 }));
-    expect([refused.code, refused.err]).toEqual([1, expect.stringContaining('refused this API key')]);
+    expect([refused.code, refused.err]).toEqual([1, expect.stringContaining('refused this access')]);
     expect((await mailora(['api', 'nope.list'])).code).toBe(2);
     expect(() => parseParams(['oops'])).toThrow(/name=text/);
     expect(() => parseParams([], '[1]')).toThrow(/JSON object/);
@@ -60,7 +60,7 @@ describe('mailora api', () => {
   it('reports errors as JSON to a script', async () => {
     const refused = await mailora(['status', '--json'], () => Response.json({ error: { message: 'No', code: 'errors.api.invalidToken' } }, { status: 401 }));
     expect([refused.code, refused.out]).toEqual([1, '']);
-    expect(JSON.parse(refused.err)).toEqual({ error: { message: expect.stringContaining('refused this API key'), code: 'errors.api.invalidToken', status: 401 } });
+    expect(JSON.parse(refused.err)).toEqual({ error: { message: expect.stringContaining('refused this access'), code: 'errors.api.invalidToken', status: 401 } });
     expect(JSON.parse((await mailora(['nope', '--json'])).err)).toEqual({ error: { message: expect.stringContaining('Unknown command') } });
   });
 

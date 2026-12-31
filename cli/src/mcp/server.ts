@@ -3,7 +3,7 @@ import type { Vaults } from '@mailora/sdk/vaults';
 import { McpServer } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { expectArgs, readArgs } from '../args.js';
-import { needCredentials, vaultsFor } from '../credentials.js';
+import { needCredentials, opensVaults, vaultsFor } from '../credentials.js';
 import { note, UsageError, type Io } from '../io.js';
 import { VERSION } from '../version.js';
 import { registerDriveTools } from './driveTools.js';
@@ -59,6 +59,7 @@ export async function mcp(io: Io, argv: string[]): Promise<void> {
     if (!folder || !(await stat(folder)).isDirectory()) throw new UsageError(`${values.folder} is not a folder.`);
   }
   const credentials = await needCredentials(io);
+  if (!opensVaults(credentials)) throw new UsageError('This server opens Pass and Drive only: it needs an API key that opens them. Run “mailora login --key”.');
   const vaults = sharedVaults(() => vaultsFor(io, credentials));
   // A wrong key stops here, with a clear message in the log of the assistant.
   await vaults();

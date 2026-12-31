@@ -11,19 +11,27 @@ curl -fsSL https://raw.githubusercontent.com/Arquitechfr/mailora-public/main/ins
 In Windows PowerShell: `irm https://raw.githubusercontent.com/Arquitechfr/mailora-public/main/install.ps1 | iex`. With npm:
 
 ```bash
-npm install -g https://github.com/Arquitechfr/mailora-public/releases/download/sdk-v0.5.0/mailora-cli-0.5.0.tgz
+npm install -g https://github.com/Arquitechfr/mailora-public/releases/download/sdk-v0.6.0/mailora-cli-0.6.0.tgz
 ```
 
 One file, no dependency to download. Node.js 20.12 or later, 22.19 for the interactive space. Linux, macOS and Windows.
 
 ```bash
-mailora login    # saves an API key, created in Settings → Developers
-mailora          # opens the space
+mailora
 ```
 
-For Pass and Drive, give the key a "Pass and Drive" permission and choose the vaults it opens. `mailora login` keeps it in a file readable by you only. On a server or in CI, set `MAILORA_API_KEY` instead: nothing is written.
+## Sign in
 
-It [updates itself](https://github.com/Arquitechfr/mailora-public/blob/main/docs/updates.md) when you open it. `MAILORA_NO_UPDATE=1` stops that.
+The space asks how you want to connect, without leaving it:
+
+- **With your account**: your browser opens, you choose what this computer may do, and it comes back by itself. On a server over SSH, open the address on another device and type the code it shows.
+- **With an API key**, created in Settings → Developers.
+
+Pass and Drive always need an API key, even next to an account: Mailora does not have the key of your vaults, so your account alone cannot open them. Give the key a "Pass and Drive" permission and choose its vaults. The space asks for it the first time you open one, or use `mailora login --key`.
+
+What connects you is kept in a file readable by you only. On a server or in CI, set `MAILORA_API_KEY` instead: nothing is written.
+
+It [updates itself](https://github.com/Arquitechfr/mailora-public/blob/main/docs/updates.md) when you open it, and installs only versions signed by Mailora. `MAILORA_NO_UPDATE=1` stops that.
 
 ## Mail, calendar, tasks, contacts
 
@@ -131,13 +139,13 @@ What the assistant reads goes to its provider, files of Drive included. Open onl
 
 ## Good to know
 
-- `mailora doctor` finds what is wrong: key, permissions, network, version, clock.
+- `mailora doctor` finds what is wrong: access, permissions, network, version, clock.
 - `mailora completion <bash|zsh|fish|powershell>` adds completion with the Tab key.
 - `--json` prints data for a script, `--vault <name>` chooses a vault when the key opens several. Errors are then JSON too, on the standard error.
 - Behind a proxy, set `NODE_USE_ENV_PROXY=1` next to `HTTPS_PROXY` (Node.js 24 or later).
 - Exit codes: 0 done, 1 failed, 2 wrong use.
 - “Waiting for their new key” means a vault was renewed after a share or a key was removed: open Pass once on one of your devices.
-- `mailora logout` removes the key from this computer. Revoke it in Settings → Developers to end its access.
+- `mailora logout` disconnects this computer. The access of your account ends at once. An API key is only removed from here: revoke it in Settings → Developers to end it.
 
 ## License
 

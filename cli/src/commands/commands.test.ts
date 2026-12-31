@@ -119,8 +119,8 @@ describe('listen', () => {
 it('finds what is wrong', async () => {
   const update = { 'GET /api/desktop/public-repo': () => ({ cli: null }) };
   const good = await mailora(['doctor', '--json'], { answers: update });
-  expect([good.code, JSON.parse(good.out).find(({ name }: { name: string }) => name === 'Key')]).toEqual([0, { name: 'Key', status: 'pass', detail: '“My laptop”, from MAILORA_API_KEY' }]);
+  expect([good.code, JSON.parse(good.out).find(({ name }: { name: string }) => name === 'Access')]).toEqual([0, { name: 'Access', status: 'pass', detail: 'key “My laptop”, from MAILORA_API_KEY' }]);
   const refused = await mailora(['doctor'], { answers: { ...update, 'GET /credentials': () => Response.json({}, { status: 401 }) } });
-  expect([refused.code, refused.out]).toEqual([1, expect.stringContaining('✗ Key')]);
+  expect([refused.code, refused.out]).toEqual([1, expect.stringContaining('✗ Access')]);
   expect((await mailora(['doctor'], { env: { MAILORA_API_KEY: '' }, answers: update })).out).toContain('mailora login');
 });

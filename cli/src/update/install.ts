@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
 import { parseTarGzip } from 'nanotar';
 import type { Io } from '../io.js';
+import { isSigned } from './signature.js';
 import { downloaded, entryOf, isVersion, readState, versionsFolder, writeState } from './versions.js';
 
 /** The address is Mailora's own, never the one of `MAILORA_API_URL`: it decides which code runs here. */
@@ -19,6 +20,8 @@ export interface Release {
   url: string;
   size: number;
   sha256: string;
+  /** Made outside Mailora's servers, see `signature.ts`. Empty when there is none. */
+  signature: string;
   /** False when Mailora pauses automatic updates: only `mailora update` installs then. */
   autoUpdate: boolean;
   checkHours: number;
@@ -30,13 +33,15 @@ export async function latestRelease(io: Io, timeoutMs: number): Promise<Release 
   if (!response.ok) throw new Error(`Mailora answered ${response.status}`);
   const { cli } = (await response.json()) as { cli?: Partial<Release> | null };
   if (!cli) return null;
-  const { version, url, size, sha256, autoUpdate = true, checkHours = 6 } = cli;
+  const { version, url, size, sha256, signature, autoUpdate = true, checkHours = 6 } = cli;
   if (!isVersion(version) || typeof url !== 'string' || typeof size !== 'number' || !/^[0-9a-f]{64}$/i.test(sha256 ?? '')) throw new Error('unexpected answer');
   writeState(io.env, { checkedAt: new Date().toISOString(), latest: version, checkHours });
-  return { version, url, size, sha256: sha256!.toLowerCase(), autoUpdate, checkHours };
+  return { version, url, size, sha256: sha256!.toLowerCase(), signature: typeof signature === 'string' ? signature : '', autoUpdate, checkHours };
 }
 
-async function fetchArchive(io: Io, { url, size, sha256 }: Release, timeoutMs: number): Promise<Uint8Array> {
+async function fetchArchive(io: Io, { version, url, size, sha256, signature }: Release, timeoutMs: number): Promise<Uint8Array> {
+  // Before anything else: whoever gives the address and the fingerprint could be someone else.
+  if (!isSigned(version, sha256, signature, io.signingKeys)) throw new Error(signature ? 'its signature is not the one of Mailora' : 'it is not signed by Mailora');
   if (size > MAX_ARCHIVE_BYTES) throw new Error('the archive is too large');
   const response = await (io.fetch ?? fetch)(url, { signal: AbortSignal.timeout(timeoutMs) });
   if (!response.ok || !response.body) throw new Error(`the download answered ${response.status}`);

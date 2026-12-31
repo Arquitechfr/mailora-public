@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { existsSync, writeFileSync } from 'node:fs';
 import { mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -12,11 +12,16 @@ import { main } from '../main.js';
 import { fakeIo } from '../test/fakeApi.js';
 import { VERSION } from '../version.js';
 import { updateAtLaunch, updatesItself } from './auto.js';
+import { signedText } from './signature.js';
 import { compareVersions, newerEntry, readState, writeState } from './versions.js';
 
 const script = (version: string) => `if (process.argv[2] === '--version') console.log('${version}'); else console.log('running ${version}', process.argv.slice(2).join(' '));\n`;
 type Files = Parameters<typeof createTarGzip>[0];
 const packed = (version: string, more: Files = []) => createTarGzip([{ name: 'package/package.json', data: '{}' }, { name: 'package/dist/mailora.mjs', data: script(version) }, ...more]);
+
+const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+const signingKeys = [publicKey.export({ format: 'der', type: 'spki' }).toString('base64')];
+const signatureOf = (version: string, sha256: string) => sign(null, signedText(version, sha256), privateKey).toString('base64');
 
 describe('updates', () => {
   let data: string;
@@ -34,7 +39,9 @@ describe('updates', () => {
 
   function released(version: string, archive: Uint8Array, changes: object = {}, options: { tty?: boolean; env?: NodeJS.ProcessEnv } = {}) {
     const cli = { version, url: 'https://github.com/x/mailora-cli.tgz', size: archive.length, sha256: createHash('sha256').update(archive).digest('hex'), autoUpdate: true, checkHours: 6, ...changes };
-    return fakeIo({ ...options, env: { MAILORA_DATA_DIR: data, MAILORA_NO_UPDATE: '', ...options.env }, answers: { 'GET /api/desktop/public-repo': () => ({ cli }), 'GET /x/mailora-cli.tgz': () => new Response(archive as Uint8Array<ArrayBuffer>) } });
+    const made = fakeIo({ ...options, env: { MAILORA_DATA_DIR: data, MAILORA_NO_UPDATE: '', ...options.env }, answers: { 'GET /api/desktop/public-repo': () => ({ cli: { signature: signatureOf(version, cli.sha256), ...cli } }), 'GET /x/mailora-cli.tgz': () => new Response(archive as Uint8Array<ArrayBuffer>) } });
+    made.io.signingKeys = signingKeys;
+    return made;
   }
   const start = (...argv: string[]) => promisify(execFile)(process.execPath, [installed, ...argv], { env: { PATH: process.env.PATH, MAILORA_DATA_DIR: data, MAILORA_CONFIG_DIR: data } });
 
@@ -59,6 +66,23 @@ describe('updates', () => {
     expect(err()).toContain(`Mailora ${VERSION} still works`);
     expect([readState(io.env).active, readState(io.env).last?.ok, await readdir(join(data, 'versions'))]).toEqual([undefined, false, []]);
     expect((await start('--version')).stdout.trim()).toBe(VERSION);
+  });
+
+  it.each([
+    ['no signature', undefined, 'not signed'],
+    ['the signature of an older version', signatureOf('98.0.0', createHash('sha256').update('x').digest('hex')), 'not the one of Mailora'],
+    ['something else', 'not base64!', 'not the one of Mailora'],
+  ])('downloads nothing with %s', async (_name, signature, message) => {
+    const { io, calls, err } = released('99.0.0', await packed('99.0.0'), { signature });
+    expect(await main(io, ['update'])).toBe(1);
+    expect([err(), calls.length, readState(io.env).active]).toEqual([expect.stringContaining(message), 1, undefined]);
+  });
+
+  it('knows only the keys of Mailora by default', async () => {
+    const { io } = released('99.0.0', await packed('99.0.0'));
+    delete io.signingKeys;
+    expect(await main(io, ['update'])).toBe(1);
+    expect(readState(io.env).active).toBeUndefined();
   });
 
   it('refuses a version that does not start here', async () => {

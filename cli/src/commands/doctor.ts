@@ -1,8 +1,7 @@
 import { stat } from 'node:fs/promises';
 import { MailoraError } from '@mailora/sdk';
-import { splitApiKey } from '@mailora/sdk/vaults';
 import { expectArgs, readArgs } from '../args.js';
-import { apiFor, credentialsPath, findCredentials, vaultsFor } from '../credentials.js';
+import { apiFor, credentialsPath, findCredentials, opensVaults, vaultsFor } from '../credentials.js';
 import { localText } from '../dates.js';
 import { behindIgnoredProxy } from '../errors.js';
 import { line, printable, printJson, type Io } from '../io.js';
@@ -46,12 +45,12 @@ async function checkFile(io: Io): Promise<Check> {
   const info = await stat(path).catch(() => null);
   // Windows protects the folder of the user, not each file.
   const open = info && process.platform !== 'win32' && (info.mode & 0o077) !== 0;
-  return open ? { name: 'Key file', status: 'warn', detail: `Other users of this computer can read ${path}: chmod 600.` } : { name: 'Key file', status: 'pass', detail: path };
+  return open ? { name: 'Saved file', status: 'warn', detail: `Other users of this computer can read ${path}: chmod 600.` } : { name: 'Saved file', status: 'pass', detail: path };
 }
 
 async function checkKey(io: Io): Promise<Check[]> {
   const found = await findCredentials(io);
-  if (!found) return [{ name: 'Key', status: 'fail', detail: 'No API key. Run “mailora login”.' }];
+  if (!found) return [{ name: 'Access', status: 'fail', detail: 'Not connected. Run “mailora login”.' }];
   const checks: Check[] = found.source === 'file' ? [await checkFile(io)] : [];
   let clock: number | null = null;
   const watched: Io = { ...io, fetch: async (input, init) => {
@@ -61,9 +60,9 @@ async function checkKey(io: Io): Promise<Check[]> {
     return response;
   } };
   try {
-    const { name, scopes } = await apiFor(watched, found).credentials.get();
-    checks.push({ name: 'Key', status: 'pass', detail: `“${name}”, ${found.source === 'environment' ? 'from MAILORA_API_KEY' : 'saved on this computer'}` }, { name: 'Permissions', status: 'pass', detail: scopes.join(', ') });
-    if (splitApiKey(found.apiKey).secret) {
+    const { kind, name, scopes } = await apiFor(watched, found).credentials.get();
+    checks.push({ name: 'Access', status: 'pass', detail: kind === 'oauth' ? 'signed in to your account' : `key “${name}”, ${found.source === 'environment' ? 'from MAILORA_API_KEY' : 'saved on this computer'}` }, { name: 'Permissions', status: 'pass', detail: scopes.join(', ') });
+    if (opensVaults(found)) {
       const vaults = await vaultsFor(watched, found);
       checks.push(vaults.lockedIds.length > 0
         ? { name: 'Vaults', status: 'warn', detail: `${vaults.lockedIds.length} waiting for a new key: open Pass once on one of your devices.` }
@@ -71,8 +70,8 @@ async function checkKey(io: Io): Promise<Check[]> {
       vaults.close();
     }
   } catch (error) {
-    if (error instanceof MailoraError && error.status === 401) checks.push({ name: 'Key', status: 'fail', detail: 'Refused by Mailora: revoked, expired or incomplete.' });
-    else if (error instanceof MailoraError && error.status > 0) checks.push({ name: 'Key', status: 'fail', detail: error.message });
+    if (error instanceof MailoraError && error.status === 401) checks.push({ name: 'Access', status: 'fail', detail: 'Refused by Mailora: revoked, expired or incomplete. Run “mailora login”.' });
+    else if (error instanceof MailoraError && error.status > 0) checks.push({ name: 'Access', status: 'fail', detail: error.message });
     else checks.push({ name: 'Network', status: 'fail', detail: `Cannot reach ${found.baseUrl ?? 'https://api.mailora.me'}.${behindIgnoredProxy(io) ? ' This computer uses a proxy: set NODE_USE_ENV_PROXY=1.' : ''}` });
   }
   if (clock !== null) {

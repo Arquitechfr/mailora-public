@@ -1,0 +1,33 @@
+<!doctype html>
+<!--
+  "Sign in with Mailora" without a server.
+  1. In Mailora, Settings → Developers → Sign in with Mailora, register a site
+     of the kind "Without a server", with the return address
+     http://localhost:3000/sign-in.html
+  2. Put its client ID below.
+  3. npx serve -l 3000 . then open http://localhost:3000/sign-in.html
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in with Mailora</title>
+    <script src="https://mailora.me/connect/v1.js" async></script>
+  </head>
+  <body>
+    <h1>My site</h1>
+    <mailora-login client-id="mlrapp_YOUR_CLIENT_ID" redirect-uri="http://localhost:3000/sign-in.html"></mailora-login>
+    <p id="status" role="status"></p>
+    <script>
+      const status = document.querySelector('#status');
+      document.addEventListener('mailora:success', ({ detail }) => {
+        // `sub` identifies the person on your site. The name and the address can be missing.
+        const { sub, name, email } = detail.profile;
+        status.textContent = `Hello ${name ?? email ?? sub}`;
+      });
+      document.addEventListener('mailora:error', ({ detail }) => {
+        status.textContent = detail.error === 'access_denied' ? 'Sign-in cancelled' : `Sign-in failed: ${detail.error}`;
+      });
+    </script>
+  </body>
+</html>

@@ -3,7 +3,7 @@
 Mail, contacts, calendars, tasks, bookings, signed webhooks, and Pass and Drive decrypted on your machine. Fully typed. Its only dependencies are [@noble/curves](https://github.com/paulmillr/noble-curves) and [@noble/hashes](https://github.com/paulmillr/noble-hashes), audited, and loaded only for Pass and Drive. Works in Node.js 20+, Deno, Bun and edge runtimes.
 
 ```bash
-npm install https://github.com/Arquitechfr/mailora-public/releases/download/sdk-v0.5.0/mailora-sdk-0.5.0.tgz
+npm install https://github.com/Arquitechfr/mailora-public/releases/download/sdk-v0.6.0/mailora-sdk-0.6.0.tgz
 ```
 
 The archive comes from the [Releases](https://github.com/Arquitechfr/mailora-public/releases) page, with its SHA-256.
@@ -124,13 +124,44 @@ Good to know:
 - After the key of a vault is renewed (a share removed, another key revoked), `VaultError` with the code `vault_locked` means: open Pass once on one of your devices, then try again.
 - Mailora still sees the size and dates of your content, as with its own apps.
 
-## OAuth
+## Sign in with a Mailora account
 
-To act for other Mailora users, use OAuth 2.1 (mail, contacts, calendars and tasks, never Pass or Drive) and pass a function that returns a fresh access token:
+Instead of an API key, a person can approve your program in their browser. It opens mail, contacts, calendars and tasks, never Pass or Drive, whose key Mailora does not have.
+
+**A program on their computer** (Node.js, Deno, Bun):
 
 ```ts
-const mailora = new Mailora({ apiKey: () => tokens.getAccessToken(userId) });
+import { Mailora } from '@mailora/sdk';
+import { oauthSession, signIn } from '@mailora/sdk/oauth';
+
+const tokens = await signIn({
+  name: 'My notes',
+  scopes: ['account:read', 'tasks:write'],
+  onUrl: (url) => console.log(`Open ${url}`),
+});
+await save(tokens);
+
+const mailora = new Mailora({ apiKey: oauthSession(tokens, { save }) });
 ```
+
+`save` is yours: a file readable by the person only, or the keychain. `signIn` registers your program each time it gets a `name`; keep `tokens.clientId` and give it back as `clientId` the next time.
+
+**A web application**, which receives the answer on its own page:
+
+```ts
+import { finishSignIn, registerClient, startSignIn } from '@mailora/sdk/oauth';
+
+// Once, then keep it in your configuration.
+const clientId = await registerClient({ name: 'My app', redirectUris: ['https://example.com/callback'] });
+
+// Your "Connect Mailora" button. Keep `pending` in the session of the person, then redirect to `pending.url`.
+const pending = await startSignIn({ clientId, redirectUri: 'https://example.com/callback', scopes: ['tasks:write'] });
+
+// Your callback page.
+const tokens = await finishSignIn(pending, request.url);
+```
+
+Access tokens last one hour. `oauthSession` renews them and calls `save` with the new ones. A refresh token works **once**: always save the answer, and never renew the same tokens from two places at the same time, or the whole sign-in ends. A sign-in that has ended throws a `MailoraError` with the code `sign_in_expired`. `signOut(tokens)` ends the access.
 
 ## License
 

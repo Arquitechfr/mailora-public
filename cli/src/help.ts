@@ -20,9 +20,9 @@ Everywhere: --json for a script, --vault <name> when the key opens several vault
 A value of “-” is read from the standard input: it stays out of the shell history.
 
 Environment
-  MAILORA_API_KEY     Used before the saved key
+  MAILORA_API_KEY     An API key, used before what “mailora login” saved
   MAILORA_API_URL     Another address than https://api.mailora.me/v1
-  MAILORA_CONFIG_DIR  Folder of the saved key
+  MAILORA_CONFIG_DIR  Folder of what “mailora login” saved
   MAILORA_DATA_DIR    Folder of the downloaded versions
   MAILORA_NO_UPDATE   1: never update by itself
   MAILORA_LANG        Language of the interactive space: en, fr, es, de, pt-BR, it

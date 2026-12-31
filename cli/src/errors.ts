@@ -16,7 +16,8 @@ function duration(seconds: number): string {
 /** What went wrong, for a person. */
 export function explain(io: Io, error: unknown): string {
   if (error instanceof MailoraError) {
-    if (error.status === 401) return 'Mailora refused this API key: it was revoked, has expired or is incomplete.';
+    if (error.code === 'sign_in_expired') return 'Your sign-in on this computer has ended. Run “mailora login”.';
+    if (error.status === 401) return 'Mailora refused this access: it was revoked, has expired or the key is incomplete. Run “mailora login”.';
     if (error.status === 0 && !error.code) {
       const hint = behindIgnoredProxy(io) ? ' This computer uses a proxy: set NODE_USE_ENV_PROXY=1 (Node.js 24 or later).' : '';
       return `Cannot reach Mailora. Check your connection.${hint}`;

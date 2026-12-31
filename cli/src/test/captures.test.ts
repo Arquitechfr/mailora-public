@@ -29,6 +29,13 @@ describe.runIf(process.env.CAPTURES)('captures', () => {
     await terminal.shows('Inbox, or search');
     save('space', terminal);
   });
+  it('draws the sign-in', async () => {
+    const terminal = new VirtualTerminal(92, 24);
+    void runSpace(fakeIo({ env: { COLORTERM: 'truecolor', MAILORA_LANG: 'en', MAILORA_API_KEY: '', MAILORA_CONFIG_DIR: '/nonexistent', DISPLAY: ':0', SSH_CONNECTION: '' } }).io, terminal);
+    await terminal.shows('How do you want to sign in?');
+    await terminal.settle();
+    save('sign-in', terminal);
+  });
   it.each(Object.keys(LANGUAGE_NAMES))('draws the space for the web page in %s', async (language) => {
     const terminal = await open(24, language);
     await terminal.type('/');

@@ -6,6 +6,7 @@ import { fieldValue, passVaults, type Located } from '../../items.js';
 import { DEVELOPERS_URL, NotConnected, type Context } from '../context.js';
 import { copy } from '../system.js';
 import type { Choice, Keys } from '../ui.js';
+import { vaultKeyView } from './signIn.js';
 
 async function put(context: Context, text: string, secret: boolean): Promise<void> {
   const { ui, io } = context;
@@ -20,6 +21,7 @@ async function openApp(context: Context, app: 'pass' | 'drive') {
     context.report(new NotConnected());
     return null;
   }
+  if (!context.opensVaults && context.signedIn && !(await vaultKeyView(context))) return null;
   const vaults = context.opensVaults ? await context.attempt(ui.t('opening'), context.vaults()) : undefined;
   if (vaults === null) return null;
   if (!vaults?.list().some((vault) => vault.app === app)) {

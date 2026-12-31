@@ -43,6 +43,9 @@ export function asCommand(text: string): string[] | null {
 /** Commands that own the terminal or this computer's shell. */
 export const NOT_HERE = ['mcp', 'run', 'completion', 'login'];
 
+/** Commands that work without a connection. */
+export const LOCAL = ['update', 'doctor', 'password', 'logout'];
+
 /** Runs a terminal command and gives its text piece by piece. */
 export async function runCommand(io: Io, words: string[], signal: AbortSignal, onText: (text: string) => void): Promise<number> {
   const { main } = await import('../main.js');

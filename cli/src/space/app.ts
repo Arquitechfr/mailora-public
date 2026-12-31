@@ -5,16 +5,17 @@ import { VERSION } from '../version.js';
 import { Exit, SLASH, summary } from './commands.js';
 import { Context } from './context.js';
 import { findLanguage, translator } from './language.js';
-import { asCommand, NOT_HERE, runCommand } from './shell.js';
+import { asCommand, LOCAL, NOT_HERE, runCommand } from './shell.js';
 import { logo, makeTheme } from './theme.js';
 import { Ui } from './ui.js';
 import { searchView } from './views/search.js';
+import { signInView } from './views/signIn.js';
 
 const LEAVE_WITHIN_MS = 2_000;
 const HISTORY_LINES = 400;
 
 /** Opens the space and answers when the person leaves it. */
-export async function runSpace(io: Io, terminal: Terminal = new ProcessTerminal()): Promise<number> {
+export async function runSpace(io: Io, terminal: Terminal = new ProcessTerminal(), { signIn = false }: { signIn?: boolean } = {}): Promise<number> {
   const language = await findLanguage(io);
   const tui = new TuiMainScreen(terminal);
   const ui = new Ui(tui, makeTheme(io.env), translator(language));
@@ -77,7 +78,9 @@ export async function runSpace(io: Io, terminal: Terminal = new ProcessTerminal(
     ui.print([first, ...others.map((line, index) => `${line}   ${beside[index] ?? ''}`)].join('\n'));
     void step(async () => {
       announceUpdate(ui, io.env);
-      await context.reconnect();
+      const connected = await context.reconnect();
+      if (!connected) ui.print(ui.t('welcome'));
+      if (signIn || !connected) await signInView(context);
       await summary(context);
     });
   });
@@ -92,20 +95,25 @@ function announceUpdate(ui: Ui, env: NodeJS.ProcessEnv): void {
 /** `/name text`, a command of the terminal, or a search. */
 async function handle(context: Context, text: string): Promise<void> {
   const { ui, io } = context;
+  /** Signs in first where nothing would work otherwise. */
+  const online = async () => context.connected || (await signInView(context));
   if (/^(exit|quit)$/i.test(text)) throw new Exit();
   if (text.startsWith('/')) {
     const [, name, rest] = /^\/(\S*)\s*([\s\S]*)$/.exec(text)!;
     const slash = SLASH.find((known) => known.name === (name === 'quit' ? 'exit' : name));
     if (!slash) return ui.failure(ui.t('unknown', { name: `/${name}` }));
+    if (slash.online && !(await online())) return;
     return slash.run(context, slash.search ? rest!.trim() : '');
   }
   const words = asCommand(text);
-  if (!words) return searchView(context, text);
+  if (!words) return void ((await online()) && (await searchView(context, text)));
   const [name] = words as [string];
   // One word that is also a view: the view says more than the help of the command.
   const view = words.length === 1 ? SLASH.find((known) => known.name === name) : undefined;
-  if (view) return view.run(context, '');
+  if (view && (!view.online || (await online()))) return view.run(context, '');
+  if (view) return;
   if (NOT_HERE.includes(name)) return ui.failure(ui.t('notHere', { name }));
+  if (!LOCAL.includes(name) && !(await online())) return;
   let output = '';
   const flush = () => {
     const lines = ui.plain(output).replace(/\n+$/, '').split('\n');

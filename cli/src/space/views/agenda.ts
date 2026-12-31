@@ -4,7 +4,7 @@ import { contactText } from '../../commands/contacts.js';
 import type { Task } from '../../commands/tasks.js';
 import { addDays, dayOf, isoOrDay, readWhen } from '../../dates.js';
 import type { Context } from '../context.js';
-import { copy, openPage } from '../system.js';
+import { copy } from '../system.js';
 import { compose } from './compose.js';
 
 const DAYS_SHOWN = 14;
@@ -58,7 +58,7 @@ export async function openEvent(context: Context, event: CalendarEvent): Promise
   const { t } = ui;
   const lines = [eventText(context, event), event.location, event.videoUrl, event.attendees.map(({ name, email }) => name || email).join(', '), event.description].filter(Boolean).map((text) => ui.plain(text!));
   const key = await ui.read(event.busy ? t('busy') : event.title, lines.join('\n\n'), { ...(event.videoUrl ? { w: t('keyBrowser') } : {}), ...(event.readOnly ? {} : { d: t('keyDelete') }) });
-  if (key === 'w') openPage(event.videoUrl!);
+  if (key === 'w') context.openPage(event.videoUrl!);
   if (key !== 'd' || !(await ui.confirm(t(event.recurring ? 'confirmSeries' : 'confirmDelete', { name: event.title })))) return;
   if (await context.attempt(t('loading'), api.events.delete({ calendarId: event.calendarId, eventId: event.id }))) ui.print(`${ui.theme.good('✓')} ${t('deleted', { name: ui.plain(event.title) })}`);
 }
@@ -182,6 +182,6 @@ export async function bookingView(context: Context): Promise<void> {
     else if (picked.key === 'c') {
       await copy(context.io.env, page.url, false, (sequence) => ui.tui.terminal.write(sequence));
       ui.print(t('copied'));
-    } else openPage(page.url);
+    } else context.openPage(page.url);
   }
 }

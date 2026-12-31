@@ -5,7 +5,7 @@ description: Read and act on the user's Mailora account from the terminal with t
 
 # Mailora
 
-The `mailora` command acts on the account of the person who set it up. Start with `mailora status --json`: it tells which key is in use and what it may do. Without a key, ask the person to run `mailora login` themselves. Never ask them to paste a key in the conversation.
+The `mailora` command acts on the account of the person who set it up. Start with `mailora status --json`: it tells how the person is signed in and what is allowed. When it is not connected, ask the person to run `mailora` themselves and sign in. Pass and Drive need a key: `mailora login --key`, typed by the person too. Never ask them to paste a key in the conversation.
 
 ## Read
 

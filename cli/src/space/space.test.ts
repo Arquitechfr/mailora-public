@@ -87,11 +87,14 @@ describe('interactive space', () => {
 
   it('explains a refused key and a missing one', async () => {
     const refused = await open({ answers: { 'GET /accounts': () => Response.json({}, { status: 401 }), 'GET /calendars/events': () => Response.json({}, { status: 401 }), 'GET /tasks': () => Response.json({}, { status: 401 }) } });
-    await refused.terminal.shows('Mailora refused this key');
+    await refused.terminal.shows('Mailora refused this access');
     const none = await open({ env: { MAILORA_API_KEY: '' } });
-    await none.terminal.shows('Welcome. To connect Mailora');
-    await none.submit('/pass');
-    await none.terminal.settle();
+    await none.terminal.shows('How do you want to sign in?');
+    await none.terminal.type(KEYS.esc);
+    await none.terminal.shows('Not connected. Type /login');
+    // A view that needs the account asks again, instead of failing.
+    await none.submit('/mail');
+    await none.terminal.shows('How do you want to sign in?');
     expect(none.calls).toEqual([]);
   });
 

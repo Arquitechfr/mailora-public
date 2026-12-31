@@ -1,9 +1,9 @@
 import { Mailora } from '@mailora/sdk';
 import { MailoraError } from '@mailora/sdk';
 import type { Vaults } from '@mailora/sdk/vaults';
-import { splitApiKey } from '@mailora/sdk/vaults';
 import { pickAccount, type Account } from '../accounts.js';
-import { apiFor, findCredentials, vaultsFor, type Credentials } from '../credentials.js';
+import { apiFor, findCredentials, opensVaults, vaultsFor, type Credentials } from '../credentials.js';
+import { openPage } from './system.js';
 import { behindIgnoredProxy } from '../errors.js';
 import { UsageError, type Io } from '../io.js';
 import type { Language } from './language.js';
@@ -11,7 +11,7 @@ import type { Ui } from './ui.js';
 
 export const DEVELOPERS_URL = 'https://mailora.me/mail/settings/developers/api-keys';
 
-/** No key on this computer yet. */
+/** Nothing on this computer opens Mailora yet. */
 export class NotConnected extends Error {}
 
 /** What every view shares: the key in use, the open vaults, the way to say things. */
@@ -50,7 +50,9 @@ export class Context {
     return this.credentials;
   }
   get api(): Mailora { return apiFor(this.localized, this.key()); }
-  get opensVaults(): boolean { return Boolean(this.credentials && splitApiKey(this.credentials.apiKey).secret); }
+  get opensVaults(): boolean { return this.credentials !== null && opensVaults(this.credentials); }
+  /** Signed in with the account, not with a key. */
+  get signedIn(): boolean { return Boolean(this.credentials?.oauth); }
 
   /** Mailbox used to write. */
   account(): Promise<Account> {
@@ -83,13 +85,16 @@ export class Context {
   /** Says what went wrong, in the language of the space. */
   report(error: unknown): void {
     const { t } = this.ui;
-    if (error instanceof NotConnected) return this.ui.print(t('welcome', { url: DEVELOPERS_URL }));
+    if (error instanceof NotConnected) return this.ui.print(t('notConnected'));
     this.ui.failure(this.explain(error));
   }
+
+  openPage(url: string): void { (this.io.openPage ?? openPage)(url); }
 
   private explain(error: unknown): string {
     const { t } = this.ui;
     if (!(error instanceof MailoraError)) return error instanceof Error ? error.message : String(error);
+    if (error.code === 'sign_in_expired') return t('signInEnded');
     if (error.status === 401) return t('refused');
     if (error.status === 0 && !error.code) return `${t('offline')}${behindIgnoredProxy(this.io) ? ` ${t('proxy')}` : ''}`;
     if (error.status === 429 && error.retryAfter) return t('tooMany', { n: error.retryAfter });
